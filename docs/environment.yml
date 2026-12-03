@@ -19,4 +19,4 @@ dependencies:
 - sphinxdft-data =0.0.1
 - semantikon =1.4.3
 - pint =0.25.3
-- pyyaml =6.0.3
+- pyyaml =6.0.4
