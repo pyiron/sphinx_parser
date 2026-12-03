@@ -23,8 +23,8 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
 ]
 dependencies = [
-   "numpy==2.5.3",
-   "ase==3.29.0",
+   "numpy==2.5.5",
+   "ase==3.30.0",
    "h5py==3.16.0",
    "semantikon==1.4.3",
    "pint==0.25.3",
