@@ -18,5 +18,5 @@ dependencies:
 - ase =3.29.0
 - sphinxdft-data =0.0.1
 - semantikon =1.4.3
-- pint =0.25.3
+- pint =0.26.2
 - pyyaml =6.0.3
