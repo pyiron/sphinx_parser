@@ -1,5 +1,6 @@
 import os
 import unittest
+from unittest import mock
 from pathlib import Path
 
 from sphinx_parser.potential import (
@@ -8,6 +9,7 @@ from sphinx_parser.potential import (
     _remove_hash_tag,
     get_paw_from_chemical_symbols,
     get_potential_path,
+    resolve_potentials,
 )
 
 
@@ -79,6 +81,45 @@ class TestPotential(unittest.TestCase):
         self.assertEqual(by_element["Fe"]["potType"], '"VASP"')
         self.assertIn(get_potential_path("Ag"), by_element["Ag"]["potential"])
         self.assertEqual(by_element["Ag"]["potType"], '"AtomPAW"')
+
+    def test_path_template(self):
+        result = resolve_potentials(
+            ["Fe", "Ag", "Fe"], potentials="/pots/{element}.PBE.atomicdata"
+        )
+        self.assertEqual(
+            result,
+            {
+                "Ag": {"potential": "/pots/Ag.PBE.atomicdata", "potType": "AtomPAW"},
+                "Fe": {"potential": "/pots/Fe.PBE.atomicdata", "potType": "AtomPAW"},
+            },
+        )
+        with self.assertRaises(ValueError):
+            resolve_potentials(["Fe"], potentials="/pots/")
+        with self.assertRaises(TypeError):
+            resolve_potentials(["Fe"], potentials=["/pots/Fe"])
+
+    def test_path_entries_and_user_expansion(self):
+        result = resolve_potentials(
+            ["Fe", "Ag"],
+            potentials={
+                "Fe": "~/pots/Fe_GGA.atomicdata",
+                "Ag": {"potential": Path("/pots/Ag_POTCAR"), "potType": "VASP"},
+            },
+        )
+        self.assertEqual(
+            result["Fe"]["potential"],
+            os.path.expanduser("~/pots/Fe_GGA.atomicdata"),
+        )
+        self.assertEqual(result["Fe"]["potType"], "AtomPAW")
+        self.assertEqual(
+            result["Ag"], {"potential": "/pots/Ag_POTCAR", "potType": "VASP"}
+        )
+
+    def test_no_conda_prefix(self):
+        with mock.patch.dict(os.environ):
+            os.environ.pop("CONDA_PREFIX", None)
+            with self.assertRaisesRegex(FileNotFoundError, "Ag.*CONDA_PREFIX"):
+                get_potential_path("Ag")
 
     def test_is_xyz_potential(self):
         with open(os.path.join(self.file_path, "potentials", "Ag_POTCAR"), "r") as f:

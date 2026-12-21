@@ -14,26 +14,68 @@ def get_paw_from_structure(structure, potentials=None) -> dict:
 
 
 def get_paw_from_chemical_symbols(chemical_symbols: list[str], potentials=None) -> dict:
-    def _species(element):
+    resolved = resolve_potentials(chemical_symbols, potentials)
+    return sphinx.pawPot(
+        species=[
+            sphinx.pawPot.species(
+                potential=entry["potential"], potType=entry["potType"], element=el
+            )
+            for el, entry in resolved.items()
+        ]
+    )
+
+
+def resolve_potentials(chemical_symbols: list[str], potentials=None) -> dict:
+    """
+    Choose the PAW potential file and type for each element.
+
+    Args:
+        chemical_symbols (list[str]): Chemical symbols; duplicates are ignored.
+        potentials (dict | str | os.PathLike | None): Where to find the
+            potentials. A path containing ``{element}``, e.g.
+            ``"/pots/{element}_GGA.atomicdata"``, is filled in per element. A
+            dict maps an element to a path or to
+            ``{"potential": path, "potType": str}``. Paths given without a
+            ``potType`` are ``"AtomPAW"``. Elements not covered fall back to
+            :func:`get_potential_path`.
+
+    Returns:
+        dict: ``{element: {"potential": str, "potType": str}}``
+    """
+    template = None
+    if isinstance(potentials, (str, os.PathLike)):
+        template = str(potentials)
+        if "{element}" not in template:
+            raise ValueError(
+                f"Potential path template must contain '{{element}}': {template!r}"
+            )
+        potentials = None
+    elif potentials is not None and not isinstance(potentials, dict):
+        raise TypeError(
+            f"potentials must be a dict, a path template or None, not {potentials!r}"
+        )
+    resolved = {}
+    for element in np.unique(chemical_symbols):
+        element = str(element)
         if potentials and element in potentials:
             entry = potentials[element]
-            return sphinx.pawPot.species(
-                potential=str(entry["potential"]),
-                potType=entry["potType"],
-                element=element,
-            )
-        return sphinx.pawPot.species(
-            potential=get_potential_path(element),
-            potType="AtomPAW",
-            element=element,
-        )
-
-    return sphinx.pawPot(species=[_species(c) for c in np.unique(chemical_symbols)])
+        elif template is not None:
+            entry = template.replace("{element}", element)
+        else:
+            entry = get_potential_path(element)
+        if not isinstance(entry, dict):
+            entry = {"potential": entry, "potType": "AtomPAW"}
+        resolved[element] = {
+            "potential": os.path.expanduser(str(entry["potential"])),
+            "potType": entry["potType"],
+        }
+    return resolved
 
 
 def get_potential_path(element: str) -> str:
     """
-    Get the path to the potential file for the given element.
+    Get the path to the JTH potential file for the given element in the
+    active conda environment.
 
     Args:
         element (str): The element symbol.
@@ -41,7 +83,13 @@ def get_potential_path(element: str) -> str:
     Returns:
         str: The path to the potential file.
     """
-    path = os.path.join(os.environ["CONDA_PREFIX"], "share", "sphinxdft", "jth-gga-pbe")
+    prefix = os.environ.get("CONDA_PREFIX")
+    if prefix is None:
+        raise FileNotFoundError(
+            f"No potential given for {element} and CONDA_PREFIX is not set to "
+            "look up a default; pass potentials explicitly"
+        )
+    path = os.path.join(prefix, "share", "sphinxdft", "jth-gga-pbe")
     return os.path.join(path, f"{element}_GGA.atomicdata")
 
 

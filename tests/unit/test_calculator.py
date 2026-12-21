@@ -14,10 +14,19 @@ from ase.units import Bohr, Hartree
 from sphinx_parser.calculator import SphinxDft, _kpts_to_folding
 from sphinx_parser.output import SphinxLogParser
 
-POTENTIALS = {
-    symbol: {"potential": f"/pots/{symbol}", "potType": "AtomPAW"}
-    for symbol in ("Al", "Fe")
-}
+POTENTIAL_DIR = tempfile.TemporaryDirectory()
+POTENTIALS = {}
+for symbol in ("Al", "Fe"):
+    POTENTIALS[symbol] = {
+        "potential": Path(POTENTIAL_DIR.name) / f"{symbol}_GGA.atomicdata",
+        "potType": "AtomPAW",
+    }
+    POTENTIALS[symbol]["potential"].touch()
+
+
+def tearDownModule():
+    POTENTIAL_DIR.cleanup()
+
 LOG = """\
 Enter Main Loop
 | SCF calculation
@@ -231,6 +240,24 @@ class TestCalculator(unittest.TestCase):
                 )
                 with self.assertRaises(ValueError):
                     calc.write_input(make_atoms())
+
+    def test_potential_template_and_missing_files(self):
+        template = str(Path(POTENTIAL_DIR.name) / "{element}_GGA.atomicdata")
+        calc = SphinxDft(directory=self.tmp_path, potentials=template)
+        calc.write_input(make_atoms())
+        text = (self.tmp_path / "input.sx").read_text()
+        for symbol in ("Al", "Fe"):
+            self.assertIn(str(POTENTIALS[symbol]["potential"]), text)
+        (self.tmp_path / "input.sx").unlink()
+        for potentials in [
+            {"Fe": POTENTIALS["Fe"], "Al": "/does/not/exist"},
+            str(Path(POTENTIAL_DIR.name) / "{element}.missing"),
+        ]:
+            with self.subTest(potentials=potentials):
+                calc = SphinxDft(directory=self.tmp_path, potentials=potentials)
+                with self.assertRaisesRegex(FileNotFoundError, "Al"):
+                    calc.write_input(make_atoms())
+                self.assertFalse((self.tmp_path / "input.sx").exists())
 
     def test_reject_nonperiodic_atoms(self):
         atoms = make_atoms()

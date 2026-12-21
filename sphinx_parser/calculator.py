@@ -16,6 +16,7 @@ from sphinx_parser.ase import id_spx_to_ase
 from sphinx_parser.input import sphinx
 from sphinx_parser.jobs import set_base_parameters
 from sphinx_parser.output import SphinxLogParser
+from sphinx_parser.potential import resolve_potentials
 from sphinx_parser.toolkit import to_sphinx
 
 
@@ -66,13 +67,15 @@ class SphinxDft(FileIOCalculator):
         command (str | None): Sphinx command line. Defaults to "sphinx".
         profile (ase.calculators.calculator.StandardProfile | None): Profile
             that runs Sphinx; use instead of ``command``.
-        potentials (dict[str, dict] | None): Optional per-element PAW potential
-            overrides. Each key is an element symbol; each value is a dict with:
-                - ``potential`` (Path | str): path to the potential file.
-                - ``potType`` (str): potential type, e.g. ``"AtomPAW"`` or
-                  ``"VASP"``.
-            Elements absent from this dict fall back to the JTH-GGA-PBE
-            potentials found under ``$CONDA_PREFIX``.
+        potentials (dict | str | Path | None): PAW potentials, see
+            :func:`sphinx_parser.potential.resolve_potentials`. Either a path
+            template such as ``"/pots/jth/{element}_GGA.atomicdata"``, or a
+            dict mapping each element to a path or to
+            ``{"potential": path, "potType": "AtomPAW" | "VASP" | ...}``.
+            Paths without ``potType`` are ``"AtomPAW"``. Elements not covered
+            fall back to the JTH potentials of the sphinxdft conda package
+            under ``$CONDA_PREFIX``. Missing files raise
+            ``FileNotFoundError`` before SPHInX is started.
         eCut, xc, maxSteps, ekt, k_point_coords: Parameters forwarded to
             :func:`sphinx_parser.jobs.set_base_parameters`. ``eCut`` is in
             Rydberg and ``ekt`` is in eV. ``k_point_coords`` sets a single
@@ -96,7 +99,11 @@ class SphinxDft(FileIOCalculator):
 
     Example::
 
-        calc = SphinxDft(directory="./run")
+        calc = SphinxDft(
+            directory="./run",
+            potentials="/pots/jth-pbe-v2.0/{element}_GGA.atomicdata",
+            kpts=(4, 4, 4),
+        )
 
         calc = SphinxDft(
             directory="./run",
@@ -135,6 +142,20 @@ class SphinxDft(FileIOCalculator):
         params = dict(self.parameters)
         overrides = params.pop("input_overrides")
         kpts = params.pop("kpts")
+        potentials = resolve_potentials(
+            atoms.get_chemical_symbols(), params["potentials"]
+        )
+        missing = {
+            element: entry["potential"]
+            for element, entry in potentials.items()
+            if not Path(entry["potential"]).is_file()
+        }
+        if missing:
+            raise FileNotFoundError(
+                f"SPHInX potential files not found: {missing}; "
+                "set potentials to a dict or a path template with {element}"
+            )
+        params["potentials"] = potentials
         if kpts is not None:
             if params["k_point_coords"] is not None:
                 raise ValueError("Pass either kpts or k_point_coords, not both")
