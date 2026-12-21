@@ -19,11 +19,11 @@ class TestJobs(unittest.TestCase):
         custom_path = Path("/custom/Al_GGA.atomicdata")
         input_sx = set_base_parameters(
             structure,
-            potentials={"Al": {"potential": custom_path, "potType": "VaspPAW"}},
+            potentials={"Al": {"potential": custom_path, "potType": "AtomPAW"}},
         )
         output = to_sphinx(input_sx)
         self.assertIn(str(custom_path), output)
-        self.assertIn("VaspPAW", output)
+        self.assertIn("AtomPAW", output)
 
     def test_calc_minimize(self):
         structure = bulk("Fe", cubic=True)
