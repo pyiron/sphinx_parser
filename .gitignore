@@ -1,4 +1,5 @@
 *.pyc
+sphinx_parser/_version.py
 .DS_Store
 .coverage
 nohup.out

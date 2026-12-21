@@ -1,8 +1,18 @@
+from copy import deepcopy
 from pathlib import Path
+from typing import ClassVar
 
-from ase.calculators.calculator import FileIOCalculator, FileIORules, StandardProfile
+import numpy as np
+from ase.calculators.calculator import (
+    CalculationFailed,
+    FileIOCalculator,
+    FileIORules,
+    StandardProfile,
+)
 from ase.units import Bohr, Hartree
 
+from sphinx_parser.ase import id_spx_to_ase
+from sphinx_parser.input import sphinx
 from sphinx_parser.jobs import set_base_parameters
 from sphinx_parser.output import SphinxLogParser
 from sphinx_parser.toolkit import to_sphinx
@@ -12,7 +22,8 @@ class SphinxDft(FileIOCalculator):
     """ASE FileIOCalculator interface for the Sphinx DFT code.
 
     Writes a Sphinx input file, runs the Sphinx binary, and parses the
-    resulting log for energy and forces.
+    resulting log for energy and forces. Both ``energy`` and ``free_energy``
+    report the electronic free energy.
 
     Args:
         command (str): Sphinx executable name or path. Defaults to "sphinx".
@@ -23,6 +34,12 @@ class SphinxDft(FileIOCalculator):
                   ``"VASP"``.
             Elements absent from this dict fall back to the JTH-GGA-PBE
             potentials found under ``$CONDA_PREFIX``.
+        eCut, xc, maxSteps, ekt, k_point_coords: Parameters forwarded to
+            :func:`sphinx_parser.jobs.set_base_parameters`. ``eCut`` is in
+            Hartree and ``ekt`` is in eV.
+        input_overrides (dict | None): Replacement top-level Sphinx input groups,
+            except ``structure``. Geometry optimization commands in ``main``
+            are not supported. The calculator adds ``main.evalForces`` if absent.
         *args, **kwargs: Forwarded to :class:`ase.calculators.calculator.FileIOCalculator`.
 
     Example::
@@ -38,26 +55,68 @@ class SphinxDft(FileIOCalculator):
         )
     """
 
-    implemented_properties = ["energy", "forces"]
+    implemented_properties: ClassVar = ["energy", "free_energy", "forces"]
+    discard_results_on_any_change = True
+    default_parameters: ClassVar = {
+        "eCut": 25,
+        "xc": 1,
+        "maxSteps": 30,
+        "ekt": 0.2,
+        "k_point_coords": None,
+        "potentials": None,
+        "input_overrides": None,
+    }
 
     def __init__(self, *args, command: str = "sphinx", potentials=None, **kwargs):
-        super().__init__(*args, **kwargs, profile=StandardProfile(command=command))
+        super().__init__(
+            *args,
+            **kwargs,
+            potentials=potentials,
+            profile=StandardProfile(command=command),
+        )
         self.fileio_rules = FileIORules(stdout_name="sphinx.log")
-        self.potentials = potentials
 
     def write_input(self, atoms, properties=None, system_changes=None):
         super().write_input(atoms, properties, system_changes)
-
-        # Reuse the shared helper to build the Sphinx input structure,
-        # avoiding divergence from the defaults defined in jobs.set_base_parameters.
-        input_sx = set_base_parameters(atoms, potentials=self.potentials)
+        params = dict(self.parameters)
+        overrides = params.pop("input_overrides")
+        input_sx = set_base_parameters(atoms, **params)
+        if overrides is not None:
+            if "structure" in overrides:
+                raise ValueError("The ASE atoms define the SPHInX structure")
+            input_sx.update(deepcopy(overrides))
+        if any(key in input_sx["main"] for key in ("QN", "linQN", "ricQN", "ricTS")):
+            raise ValueError("Use an ASE optimizer for geometry optimization")
+        input_sx["main"].setdefault(
+            "evalForces", sphinx.main.evalForces(file="forces.sx")
+        )
 
         cwd = self.directory
         with open(Path(cwd) / "input.sx", "w") as f:
             f.write(to_sphinx(input_sx))
 
     def read_results(self):
-        parser = SphinxLogParser.load_from_path(Path(self.directory) / "sphinx.log")
-        self.results["energy"] = parser.get_energy_free()[-1][-1] * Hartree
-        forces_au = parser.get_forces()[-1]
-        self.results["forces"] = forces_au * Hartree / Bohr
+        self.results = {}
+        path = Path(self.directory) / "sphinx.log"
+        try:
+            parser = SphinxLogParser.load_from_path(
+                path, index_permutation=id_spx_to_ase(self.atoms)
+            )
+            if not parser.job_finished():
+                raise CalculationFailed(f"SPHInX did not finish normally: {path}")
+            convergence = parser.get_convergence()
+            if not convergence or not convergence[-1]:
+                raise CalculationFailed(f"SPHInX SCF did not converge: {path}")
+            energies = parser.get_energy_free()
+            forces = parser.get_forces()
+            if not energies or not energies[-1] or len(forces) == 0:
+                raise CalculationFailed(f"SPHInX energy or forces missing: {path}")
+            energy = energies[-1][-1] * Hartree
+            forces = np.asarray(forces[-1]) * Hartree / Bohr
+            if forces.shape != (len(self.atoms), 3) or not (
+                np.isfinite(energy) and np.isfinite(forces).all()
+            ):
+                raise CalculationFailed(f"Invalid SPHInX energy or forces: {path}")
+        except (OSError, AssertionError, ValueError, IndexError) as exc:
+            raise CalculationFailed(f"Could not read SPHInX results: {path}") from exc
+        self.results = {"energy": energy, "free_energy": energy, "forces": forces}
