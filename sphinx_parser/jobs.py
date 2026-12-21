@@ -19,10 +19,10 @@ def set_base_parameters(
 
     Args:
         structure (ase.Atoms): ASE Atoms object
-        eCut (float, optional): Energy cutoff. Defaults to 25.
+        eCut (float, optional): Plane-wave cutoff in Rydberg. Defaults to 25.
         xc (int, optional): Exchange-correlation functional. Defaults to 1.
         maxSteps (int, optional): Maximum number of steps. Defaults to 30.
-        ekt (float, optional): Temperature. Defaults to 0.2.
+        ekt (float, optional): Electronic temperature in eV. Defaults to 0.2.
         k_point_coords (list, optional): K-point coordinates. Defaults to [0.5, 0.5, 0.5].
 
     Returns:

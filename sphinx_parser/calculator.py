@@ -36,7 +36,7 @@ class SphinxDft(FileIOCalculator):
             potentials found under ``$CONDA_PREFIX``.
         eCut, xc, maxSteps, ekt, k_point_coords: Parameters forwarded to
             :func:`sphinx_parser.jobs.set_base_parameters`. ``eCut`` is in
-            Hartree and ``ekt`` is in eV.
+            Rydberg and ``ekt`` is in eV.
         input_overrides (dict | None): Replacement top-level Sphinx input groups,
             except ``structure`` and ``pawPot``. Geometry optimization commands
             in ``main`` are not supported. The calculator adds
