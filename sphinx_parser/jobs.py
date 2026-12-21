@@ -13,6 +13,7 @@ def set_base_parameters(
     ekt: float = 0.2,
     k_point_coords: list | None = None,
     potentials=None,
+    k_point_folding: list[int] | None = None,
 ) -> dict:
     """
     Set the base parameters for the sphinx input file
@@ -23,7 +24,13 @@ def set_base_parameters(
         xc (int, optional): Exchange-correlation functional. Defaults to 1.
         maxSteps (int, optional): Maximum number of steps. Defaults to 30.
         ekt (float, optional): Electronic temperature in eV. Defaults to 0.2.
-        k_point_coords (list, optional): K-point coordinates. Defaults to [0.5, 0.5, 0.5].
+        k_point_coords (list, optional): K-point coordinates. Cartesian in
+            1/bohr without ``k_point_folding``, relative to the reciprocal cell
+            of the folded mesh with it. Defaults to [0.5, 0.5, 0.5].
+        k_point_folding (list[int], optional): Monkhorst-Pack folding. SPHInX
+            then uses the k-points ``(k_point_coords + i) / k_point_folding``
+            in units of the reciprocal cell vectors, so the default coords give
+            a mesh without the Gamma point. Defaults to a single k-point.
 
     Returns:
         dict: Sphinx input dictionary
@@ -38,8 +45,13 @@ def set_base_parameters(
         )
     )
     pawPot_group = get_paw_from_structure(structure, potentials)
+    if k_point_folding is None:
+        k_point_group = sphinx.basis.kPoint(coords=k_point_coords)
+    else:
+        k_point_folding = [int(n) for n in k_point_folding]
+        k_point_group = sphinx.basis.kPoint(coords=k_point_coords, relative=True)
     basis_group = sphinx.basis(
-        eCut=eCut, kPoint=sphinx.basis.kPoint(coords=k_point_coords)
+        eCut=eCut, kPoint=k_point_group, folding=k_point_folding
     )
     paw_group = sphinx.PAWHamiltonian(xc=xc, spinPolarized=spinPolarized, ekt=ekt)
     initial_guess_group = sphinx.initialGuess(

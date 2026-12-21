@@ -20,6 +20,7 @@ atoms.calc = SphinxDft(
     directory="sphinx-run",
     command="sphinx",
     eCut=30,  # Rydberg
+    kpts=(4, 4, 4),  # Monkhorst-Pack mesh, ASE convention
     potentials={"Al": {"potential": "/path/to/Al.atomicdata", "potType": "AtomPAW"}},
 )
 energy = atoms.get_potential_energy()  # eV

@@ -9,6 +9,7 @@ from ase.calculators.calculator import (
     FileIORules,
     StandardProfile,
 )
+from ase.calculators.calculator import kpts2sizeandoffsets
 from ase.units import Bohr, Hartree
 
 from sphinx_parser.ase import id_spx_to_ase
@@ -34,6 +35,26 @@ def _merge_groups(base: dict, overrides: dict) -> dict:
     return base
 
 
+def _kpts_to_folding(kpts, atoms) -> tuple[list[float], list[int]]:
+    """Translate an ASE ``kpts`` mesh into SPHInX k-point coords and folding.
+
+    ASE meshes are ``monkhorst_pack(size) + offsets``; SPHInX folds the
+    relative k-point ``coords`` into ``(coords + i) / size``.
+    """
+    if isinstance(kpts, dict):
+        size, offsets = kpts2sizeandoffsets(atoms=atoms, **kpts)
+    else:
+        size = np.asarray(kpts)
+        if size.shape != (3,) or not np.issubdtype(size.dtype, np.integer):
+            raise ValueError(f"kpts must be three integers or a dict, got {kpts!r}")
+        size, offsets = kpts2sizeandoffsets(size=size, atoms=atoms)
+    size = np.asarray(size, dtype=int)
+    if (size < 1).any():
+        raise ValueError(f"k-point mesh must be positive, got {size.tolist()}")
+    coords = np.mod(0.5 * (1 - size) + np.asarray(offsets) * size, 1.0)
+    return [float(c) for c in coords], [int(n) for n in size]
+
+
 class SphinxDft(FileIOCalculator):
     """ASE FileIOCalculator interface for the Sphinx DFT code.
 
@@ -54,7 +75,13 @@ class SphinxDft(FileIOCalculator):
             potentials found under ``$CONDA_PREFIX``.
         eCut, xc, maxSteps, ekt, k_point_coords: Parameters forwarded to
             :func:`sphinx_parser.jobs.set_base_parameters`. ``eCut`` is in
-            Rydberg and ``ekt`` is in eV.
+            Rydberg and ``ekt`` is in eV. ``k_point_coords`` sets a single
+            k-point.
+        kpts (tuple[int, int, int] | dict | None): Monkhorst-Pack k-point mesh
+            in ASE convention, e.g. ``(4, 4, 4)``, or a dict for
+            :func:`ase.calculators.calculator.kpts2sizeandoffsets` such as
+            ``{"size": (4, 4, 4), "gamma": True}`` or ``{"density": 3.5}``.
+            Exclusive with ``k_point_coords``.
         input_overrides (dict | None): Sphinx input groups applied on top of
             the input from :func:`sphinx_parser.jobs.set_base_parameters`.
             Nested dicts are merged key by key, other values replace the
@@ -88,6 +115,7 @@ class SphinxDft(FileIOCalculator):
         "maxSteps": 30,
         "ekt": 0.2,
         "k_point_coords": None,
+        "kpts": None,
         "potentials": None,
         "input_overrides": None,
     }
@@ -106,6 +134,13 @@ class SphinxDft(FileIOCalculator):
             raise ValueError("SPHInX requires periodic boundary conditions")
         params = dict(self.parameters)
         overrides = params.pop("input_overrides")
+        kpts = params.pop("kpts")
+        if kpts is not None:
+            if params["k_point_coords"] is not None:
+                raise ValueError("Pass either kpts or k_point_coords, not both")
+            params["k_point_coords"], params["k_point_folding"] = _kpts_to_folding(
+                kpts, atoms
+            )
         input_sx = set_base_parameters(atoms, **params)
         if overrides is not None:
             if any(key.split("___")[0] in ("structure", "pawPot") for key in overrides):

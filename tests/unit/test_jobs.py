@@ -25,6 +25,20 @@ class TestJobs(unittest.TestCase):
         self.assertIn(str(custom_path), output)
         self.assertIn("AtomPAW", output)
 
+    def test_k_point_folding(self):
+        structure = bulk("Al", cubic=True)
+        output = to_sphinx(set_base_parameters(structure))
+        self.assertNotIn("folding", output)
+        self.assertNotIn("relative", output)
+        output = to_sphinx(
+            set_base_parameters(
+                structure, k_point_coords=[0, 0, 0], k_point_folding=(4, 4, 2)
+            )
+        )
+        self.assertIn("folding = [4, 4, 2];", output)
+        self.assertIn("coords = [0, 0, 0];", output)
+        self.assertIn("relative = true;", output)
+
     def test_calc_minimize(self):
         structure = bulk("Fe", cubic=True)
         input_sx = set_base_parameters(structure)

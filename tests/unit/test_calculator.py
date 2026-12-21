@@ -6,10 +6,12 @@ from pathlib import Path
 
 import numpy as np
 from ase import Atoms
+from ase.calculators.calculator import kpts2sizeandoffsets
+from ase.dft.kpoints import monkhorst_pack
 from ase.calculators.calculator import CalculationFailed, StandardProfile
 from ase.units import Bohr, Hartree
 
-from sphinx_parser.calculator import SphinxDft
+from sphinx_parser.calculator import SphinxDft, _kpts_to_folding
 from sphinx_parser.output import SphinxLogParser
 
 POTENTIALS = {
@@ -186,6 +188,49 @@ class TestCalculator(unittest.TestCase):
         self.assertEqual(
             calc.parameters.input_overrides["main"]["scfDiag"]["blockCCG"], None
         )
+
+    def test_kpts_match_ase_mesh(self):
+        def sorted_mod1(k):
+            k = np.round(np.mod(k, 1.0), 10) % 1.0
+            return k[np.lexsort(k.T)]
+
+        atoms = make_atoms()
+        for kpts in [
+            (4, 4, 4),
+            (3, 3, 3),
+            (2, 3, 1),
+            {"size": (4, 4, 4), "gamma": True},
+            {"size": (3, 2, 1), "gamma": False},
+            {"density": 2.0},
+        ]:
+            with self.subTest(kpts=kpts):
+                coords, folding = _kpts_to_folding(kpts, atoms)
+                grid = np.indices(folding).reshape(3, -1).T
+                sphinx_k = (np.asarray(coords) + grid) / folding
+                spec = kpts if isinstance(kpts, dict) else {"size": kpts}
+                size, offsets = kpts2sizeandoffsets(atoms=atoms, **spec)
+                ase_k = monkhorst_pack(size) + offsets
+                np.testing.assert_allclose(sorted_mod1(sphinx_k), sorted_mod1(ase_k))
+
+    def test_kpts_written(self):
+        calc = SphinxDft(directory=self.tmp_path, potentials=POTENTIALS, kpts=(4, 4, 4))
+        calc.write_input(make_atoms())
+        text = (self.tmp_path / "input.sx").read_text()
+        self.assertIn("folding = [4, 4, 4];", text)
+        self.assertIn("coords = [0.5, 0.5, 0.5];", text)
+        self.assertIn("relative = true;", text)
+        for kwargs in [
+            {"kpts": (4, 4, 4), "k_point_coords": [0, 0, 0]},
+            {"kpts": (4, 4)},
+            {"kpts": (4.0, 4.0, 4.0)},
+            {"kpts": (0, 4, 4)},
+        ]:
+            with self.subTest(kwargs=kwargs):
+                calc = SphinxDft(
+                    directory=self.tmp_path, potentials=POTENTIALS, **kwargs
+                )
+                with self.assertRaises(ValueError):
+                    calc.write_input(make_atoms())
 
     def test_reject_nonperiodic_atoms(self):
         atoms = make_atoms()
