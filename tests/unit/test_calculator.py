@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 from ase import Atoms
-from ase.calculators.calculator import CalculationFailed
+from ase.calculators.calculator import CalculationFailed, StandardProfile
 from ase.units import Bohr, Hartree
 
 from sphinx_parser.calculator import SphinxDft
@@ -145,6 +145,14 @@ class TestCalculator(unittest.TestCase):
                 )
                 with self.assertRaises(ValueError):
                     calc.write_input(make_atoms())
+
+    def test_command_and_profile(self):
+        self.assertEqual(SphinxDft().profile.command, "sphinx")
+        self.assertEqual(SphinxDft(command="sx -v").profile.command, "sx -v")
+        profile = StandardProfile(command="mpirun -n 2 sphinx")
+        self.assertIs(SphinxDft(profile=profile).profile, profile)
+        with self.assertRaises(ValueError):
+            SphinxDft(command="sphinx", profile=profile)
 
     def test_reject_nonperiodic_atoms(self):
         atoms = make_atoms()

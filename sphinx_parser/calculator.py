@@ -26,7 +26,9 @@ class SphinxDft(FileIOCalculator):
     report the electronic free energy.
 
     Args:
-        command (str): Sphinx executable name or path. Defaults to "sphinx".
+        command (str | None): Sphinx command line. Defaults to "sphinx".
+        profile (ase.calculators.calculator.StandardProfile | None): Profile
+            that runs Sphinx; use instead of ``command``.
         potentials (dict[str, dict] | None): Optional per-element PAW potential
             overrides. Each key is an element symbol; each value is a dict with:
                 - ``potential`` (Path | str): path to the potential file.
@@ -68,13 +70,12 @@ class SphinxDft(FileIOCalculator):
         "input_overrides": None,
     }
 
-    def __init__(self, *args, command: str = "sphinx", potentials=None, **kwargs):
-        super().__init__(
-            *args,
-            **kwargs,
-            potentials=potentials,
-            profile=StandardProfile(command=command),
-        )
+    def __init__(self, *args, command=None, profile=None, potentials=None, **kwargs):
+        if profile is None:
+            profile = StandardProfile(command=command or "sphinx")
+        elif command is not None:
+            raise ValueError("Pass either command or profile, not both")
+        super().__init__(*args, **kwargs, potentials=potentials, profile=profile)
         self.fileio_rules = FileIORules(stdout_name="sphinx.log")
 
     def write_input(self, atoms, properties=None, system_changes=None):
