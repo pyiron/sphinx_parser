@@ -8,8 +8,11 @@ from ase.calculators.calculator import (
     FileIOCalculator,
     FileIORules,
     StandardProfile,
+    kpts2sizeandoffsets,
 )
-from ase.calculators.calculator import kpts2sizeandoffsets
+from ase.calculators.calculator import (
+    EnvironmentError as CalculatorEnvironmentError,
+)
 from ase.units import Bohr, Hartree
 
 from sphinx_parser.ase import id_spx_to_ase
@@ -134,6 +137,15 @@ class SphinxDft(FileIOCalculator):
             raise ValueError("Pass either command or profile, not both")
         super().__init__(*args, **kwargs, potentials=potentials, profile=profile)
         self.fileio_rules = FileIORules(stdout_name="sphinx.log")
+
+    def execute(self):
+        try:
+            super().execute()
+        except FileNotFoundError as exc:
+            raise CalculatorEnvironmentError(
+                f"SPHInX executable {exc.filename!r} not found; "
+                "pass command or profile to SphinxDft"
+            ) from exc
 
     def set(self, **kwargs):
         unknown = set(kwargs) - set(self.default_parameters) - {"parameters"}

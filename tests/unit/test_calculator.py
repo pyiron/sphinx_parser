@@ -6,9 +6,13 @@ from pathlib import Path
 
 import numpy as np
 from ase import Atoms
-from ase.calculators.calculator import kpts2sizeandoffsets
+from ase.calculators.calculator import (
+    CalculationFailed,
+    StandardProfile,
+    kpts2sizeandoffsets,
+)
+from ase.calculators.calculator import EnvironmentError as CalculatorEnvironmentError
 from ase.dft.kpoints import monkhorst_pack
-from ase.calculators.calculator import CalculationFailed, StandardProfile
 from ase.units import Bohr, Hartree
 
 from sphinx_parser.calculator import SphinxDft, _kpts_to_folding
@@ -26,6 +30,7 @@ for symbol in ("Al", "Fe"):
 
 def tearDownModule():
     POTENTIAL_DIR.cleanup()
+
 
 LOG = """\
 Enter Main Loop
@@ -267,6 +272,18 @@ class TestCalculator(unittest.TestCase):
             calc.set(ecut=30)
         calc.set(eCut=30)
         self.assertEqual(calc.parameters.eCut, 30)
+
+    def test_missing_executable(self):
+        atoms = make_atoms()
+        atoms.calc = SphinxDft(
+            directory=self.tmp_path,
+            potentials=POTENTIALS,
+            command="no-such-sphinx-binary",
+        )
+        with self.assertRaisesRegex(
+            CalculatorEnvironmentError, "no-such-sphinx-binary"
+        ):
+            atoms.get_potential_energy()
 
     def test_reject_nonperiodic_atoms(self):
         atoms = make_atoms()
