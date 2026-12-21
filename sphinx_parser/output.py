@@ -335,12 +335,12 @@ class SphinxLogParser:
 
     def get_energy_free(self) -> list:
         return self._get_energy(
-            pattern=r"F\((\d+)\)=\s*([-+]?\d*\.?\d+(?:[eE][-+]?\d+)?)"
+            pattern=r"F\((\d+)\)=[ \t]*([-+]?(?:\d*\.?\d+(?:[eE][-+]?\d+)?|(?i:inf(?:inity)?|nan)))"
         )
 
     def get_energy_int(self) -> list:
         return self._get_energy(
-            pattern=r"eTot\((\d+)\)=\s*([-+]?\d*\.?\d+(?:[eE][-+]?\d+)?)"
+            pattern=r"eTot\((\d+)\)=[ \t]*([-+]?(?:\d*\.?\d+(?:[eE][-+]?\d+)?|(?i:inf(?:inity)?|nan)))"
         )
 
     @property

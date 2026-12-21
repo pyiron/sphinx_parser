@@ -95,6 +95,7 @@ def test_read_real_log(tmp_path):
             "Convergence reached.", "WARNING: Maximum number of steps exceeded"
         ),
         LOG.replace("F(1)=-1.25e+00", ""),
+        LOG.replace("Convergence reached.", "F(2)=nan\nConvergence reached."),
         "\n".join(line for line in LOG.splitlines() if not line.startswith("Species:")),
         LOG.replace("Species: 1\tAtom: 0\t{7,8,9}", ""),
     ],
@@ -124,7 +125,7 @@ def test_parser_permutation_with_multiple_force_steps():
 
 @pytest.mark.parametrize(
     "overrides",
-    [{"structure": {}}, {"main": {"linQN": {}}}],
+    [{"structure": {}}, {"pawPot": {}}, {"main": {"linQN": {}}}],
 )
 def test_reject_overrides_that_change_atoms(tmp_path, overrides):
     calc = SphinxDft(
@@ -132,3 +133,24 @@ def test_reject_overrides_that_change_atoms(tmp_path, overrides):
     )
     with pytest.raises(ValueError):
         calc.write_input(make_atoms())
+
+
+def test_reject_nonperiodic_atoms(tmp_path):
+    atoms = make_atoms()
+    atoms.pbc = [True, True, False]
+    with pytest.raises(ValueError, match="periodic"):
+        SphinxDft(directory=tmp_path, potentials=POTENTIALS).write_input(atoms)
+
+
+def test_override_force_evaluation_follows_scf(tmp_path):
+    calc = SphinxDft(
+        directory=tmp_path,
+        potentials=POTENTIALS,
+        input_overrides={
+            "main": {"evalForces": {"file": '"custom.sx"'}, "scfDiag": {}}
+        },
+    )
+    calc.write_input(make_atoms())
+    text = (tmp_path / "input.sx").read_text()
+    assert text.index("scfDiag") < text.index("evalForces")
+    assert 'file = "custom.sx";' in text

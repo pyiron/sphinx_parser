@@ -38,8 +38,9 @@ class SphinxDft(FileIOCalculator):
             :func:`sphinx_parser.jobs.set_base_parameters`. ``eCut`` is in
             Hartree and ``ekt`` is in eV.
         input_overrides (dict | None): Replacement top-level Sphinx input groups,
-            except ``structure``. Geometry optimization commands in ``main``
-            are not supported. The calculator adds ``main.evalForces`` if absent.
+            except ``structure`` and ``pawPot``. Geometry optimization commands
+            in ``main`` are not supported. The calculator adds
+            ``main.evalForces`` if absent.
         *args, **kwargs: Forwarded to :class:`ase.calculators.calculator.FileIOCalculator`.
 
     Example::
@@ -78,16 +79,21 @@ class SphinxDft(FileIOCalculator):
 
     def write_input(self, atoms, properties=None, system_changes=None):
         super().write_input(atoms, properties, system_changes)
+        if not atoms.pbc.all():
+            raise ValueError("SPHInX requires periodic boundary conditions")
         params = dict(self.parameters)
         overrides = params.pop("input_overrides")
         input_sx = set_base_parameters(atoms, **params)
         if overrides is not None:
-            if "structure" in overrides:
-                raise ValueError("The ASE atoms define the SPHInX structure")
+            if any(key.split("___")[0] in ("structure", "pawPot") for key in overrides):
+                raise ValueError("Use ASE atoms and potentials to define species")
             input_sx.update(deepcopy(overrides))
-        if any(key in input_sx["main"] for key in ("QN", "linQN", "ricQN", "ricTS")):
+        if any(
+            key.split("___")[0] in ("QN", "linQN", "ricQN", "ricTS")
+            for key in input_sx["main"]
+        ):
             raise ValueError("Use an ASE optimizer for geometry optimization")
-        input_sx["main"].setdefault(
+        input_sx["main"]["evalForces"] = input_sx["main"].pop(
             "evalForces", sphinx.main.evalForces(file="forces.sx")
         )
 
