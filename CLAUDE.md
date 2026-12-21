@@ -53,7 +53,7 @@ Run this after editing `input_data.yml`.
 ## Tests
 
 ```bash
-python -m pytest tests/
+python -m unittest discover tests/
 ```
 
 - `tests/unit/` — unit tests for jobs, output parsing, generator
