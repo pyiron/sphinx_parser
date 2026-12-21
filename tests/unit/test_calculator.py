@@ -63,6 +63,7 @@ class TestCalculator(unittest.TestCase):
         )
         text = (self.tmp_path / "input.sx").read_text()
         self.assertIn("eCut = 42;", text)
+        self.assertIn("kPoint", text)
         self.assertLess(text.index("scfDiag"), text.index("evalForces"))
         self.assertIn('file = "forces.sx";', text)
         self.assertEqual(calc.parameters.input_overrides, {"basis": {"eCut": 42}})
@@ -158,12 +159,33 @@ class TestCalculator(unittest.TestCase):
         calc = SphinxDft(
             directory=self.tmp_path,
             potentials=POTENTIALS,
-            input_overrides={"main": {"linQN": {"maxSteps": 5}}},
+            input_overrides={"main": {"scfDiag": None, "linQN": {"maxSteps": 5}}},
         )
         calc.write_input(make_atoms())
         text = (self.tmp_path / "input.sx").read_text()
         self.assertIn("linQN", text)
+        self.assertNotIn("scfDiag", text)
         self.assertLess(text.index("linQN"), text.index("evalForces"))
+
+    def test_overrides_merge_into_groups(self):
+        calc = SphinxDft(
+            directory=self.tmp_path,
+            potentials=POTENTIALS,
+            input_overrides={
+                "main": {"scfDiag": {"rhoMixing": 0.5, "blockCCG": None}},
+                "PAWHamiltonian": {"ekt": 0.1},
+            },
+        )
+        calc.write_input(make_atoms())
+        text = (self.tmp_path / "input.sx").read_text()
+        self.assertIn("rhoMixing = 0.5;", text)
+        self.assertIn("maxSteps = 30;", text)
+        self.assertNotIn("blockCCG", text)
+        self.assertIn("ekt = 0.1;", text)
+        self.assertIn("xc = 1;", text)
+        self.assertEqual(
+            calc.parameters.input_overrides["main"]["scfDiag"]["blockCCG"], None
+        )
 
     def test_reject_nonperiodic_atoms(self):
         atoms = make_atoms()

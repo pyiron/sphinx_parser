@@ -28,8 +28,10 @@ atoms.calc.set(eCut=35)                # invalidates cached results
 ```
 
 `xc`, `maxSteps`, `ekt` (eV), and `k_point_coords` can also be set. For more
-control, `input_overrides` replaces top-level Sphinx groups, except `structure`
-and `pawPot`. If `main` runs a SPHInX geometry optimization, the results are
+control, `input_overrides` is merged into the generated Sphinx input: nested
+dicts are merged key by key, other values replace, and `None` removes an entry,
+e.g. `input_overrides={"main": {"scfDiag": {"rhoMixing": 0.5}}}`. `structure`
+and `pawPot` cannot be overridden. If `main` runs a SPHInX geometry optimization, the results are
 those of the last ionic step; the ASE atoms keep their input positions.
 SPHInX requires periodic boundary conditions in all directions. Without explicit
 potentials, the calculator uses the JTH potentials under `$CONDA_PREFIX`.

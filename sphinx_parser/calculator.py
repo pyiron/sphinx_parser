@@ -18,6 +18,22 @@ from sphinx_parser.output import SphinxLogParser
 from sphinx_parser.toolkit import to_sphinx
 
 
+def _merge_groups(base: dict, overrides: dict) -> dict:
+    """Merge ``overrides`` into ``base`` in place.
+
+    Nested dicts are merged key by key, other values replace the entry in
+    ``base``, and ``None`` removes it.
+    """
+    for key, value in overrides.items():
+        if value is None:
+            base.pop(key, None)
+        elif isinstance(value, dict) and isinstance(base.get(key), dict):
+            _merge_groups(base[key], value)
+        else:
+            base[key] = deepcopy(value)
+    return base
+
+
 class SphinxDft(FileIOCalculator):
     """ASE FileIOCalculator interface for the Sphinx DFT code.
 
@@ -39,8 +55,13 @@ class SphinxDft(FileIOCalculator):
         eCut, xc, maxSteps, ekt, k_point_coords: Parameters forwarded to
             :func:`sphinx_parser.jobs.set_base_parameters`. ``eCut`` is in
             Rydberg and ``ekt`` is in eV.
-        input_overrides (dict | None): Replacement top-level Sphinx input groups,
-            except ``structure`` and ``pawPot``. The calculator adds
+        input_overrides (dict | None): Sphinx input groups applied on top of
+            the input from :func:`sphinx_parser.jobs.set_base_parameters`.
+            Nested dicts are merged key by key, other values replace the
+            generated entry, and ``None`` removes it, e.g.
+            ``{"main": {"scfDiag": {"rhoMixing": 0.5}}}`` changes one
+            setting. ``structure`` and ``pawPot`` cannot be overridden; use
+            the ASE atoms and ``potentials``. The calculator adds
             ``main.evalForces`` if absent. If ``main`` runs a SPHInX geometry
             optimization, the results are those of the last ionic step and the
             ASE atoms keep their input positions.
@@ -89,7 +110,7 @@ class SphinxDft(FileIOCalculator):
         if overrides is not None:
             if any(key.split("___")[0] in ("structure", "pawPot") for key in overrides):
                 raise ValueError("Use ASE atoms and potentials to define species")
-            input_sx.update(deepcopy(overrides))
+            _merge_groups(input_sx, overrides)
         input_sx["main"]["evalForces"] = input_sx["main"].pop(
             "evalForces", sphinx.main.evalForces(file="forces.sx")
         )
