@@ -34,12 +34,12 @@ class TestPotential(unittest.TestCase):
         custom_path = Path("/custom/pots/Ag_custom.atomicdata")
         result = get_paw_from_chemical_symbols(
             ["Ag"],
-            potentials={"Ag": {"potential": custom_path, "potType": "VaspPAW"}},
+            potentials={"Ag": {"potential": custom_path, "potType": "VASP"}},
         )
         species = self._all_species(result)
         self.assertEqual(len(species), 1)
         self.assertEqual(species[0]["potential"], f'"{custom_path}"')
-        self.assertEqual(species[0]["potType"], '"VaspPAW"')
+        self.assertEqual(species[0]["potType"], '"VASP"')
 
     def test_injected_potType_respected(self):
         custom_path = Path("/pots/Fe_GGA.atomicdata")
@@ -72,11 +72,11 @@ class TestPotential(unittest.TestCase):
         custom_path = Path("/pots/Fe_custom.atomicdata")
         result = get_paw_from_chemical_symbols(
             ["Ag", "Fe"],
-            potentials={"Fe": {"potential": custom_path, "potType": "VaspPAW"}},
+            potentials={"Fe": {"potential": custom_path, "potType": "VASP"}},
         )
         by_element = {s["element"].strip('"'): s for s in self._all_species(result)}
         self.assertIn(str(custom_path), by_element["Fe"]["potential"])
-        self.assertEqual(by_element["Fe"]["potType"], '"VaspPAW"')
+        self.assertEqual(by_element["Fe"]["potType"], '"VASP"')
         self.assertIn(get_potential_path("Ag"), by_element["Ag"]["potential"])
         self.assertEqual(by_element["Ag"]["potType"], '"AtomPAW"')
 
