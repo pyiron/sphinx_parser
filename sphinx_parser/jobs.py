@@ -50,9 +50,7 @@ def set_base_parameters(
     else:
         k_point_folding = [int(n) for n in k_point_folding]
         k_point_group = sphinx.basis.kPoint(coords=k_point_coords, relative=True)
-    basis_group = sphinx.basis(
-        eCut=eCut, kPoint=k_point_group, folding=k_point_folding
-    )
+    basis_group = sphinx.basis(eCut=eCut, kPoint=k_point_group, folding=k_point_folding)
     paw_group = sphinx.PAWHamiltonian(xc=xc, spinPolarized=spinPolarized, ekt=ekt)
     initial_guess_group = sphinx.initialGuess(
         waves=sphinx.initialGuess.waves(lcao=sphinx.initialGuess.waves.lcao()),
