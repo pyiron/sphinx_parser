@@ -7,13 +7,13 @@ import numpy as np
 from sphinx_parser.input import sphinx
 
 
-def get_paw_from_structure(structure, potentials=None):
+def get_paw_from_structure(structure, potentials=None) -> dict:
     return get_paw_from_chemical_symbols(
         structure.get_chemical_symbols(), potentials=potentials
     )
 
 
-def get_paw_from_chemical_symbols(chemical_symbols, potentials=None):
+def get_paw_from_chemical_symbols(chemical_symbols: list[str], potentials=None) -> dict:
     def _species(element):
         if potentials and element in potentials:
             entry = potentials[element]
@@ -31,7 +31,7 @@ def get_paw_from_chemical_symbols(chemical_symbols, potentials=None):
     return sphinx.pawPot(species=[_species(c) for c in np.unique(chemical_symbols)])
 
 
-def get_potential_path(element: str):
+def get_potential_path(element: str) -> str:
     """
     Get the path to the potential file for the given element.
 
@@ -41,11 +41,11 @@ def get_potential_path(element: str):
     Returns:
         str: The path to the potential file.
     """
-    path = os.path.join(os.getenv("CONDA_PREFIX"), "share", "sphinxdft", "jth-gga-pbe")
+    path = os.path.join(os.environ["CONDA_PREFIX"], "share", "sphinxdft", "jth-gga-pbe")
     return os.path.join(path, f"{element}_GGA.atomicdata")
 
 
-def _remove_hash_tag(text):
+def _remove_hash_tag(text: str) -> str:
     """
     Remove all lines starting with a hash tag.
 
@@ -59,7 +59,7 @@ def _remove_hash_tag(text):
     return re.sub(r"\n+", "\n", result).strip()
 
 
-def _is_vasp_potential(file_content, min_hits=2):
+def _is_vasp_potential(file_content: str, min_hits: int = 2) -> bool:
     """
     Check if the file content is a VASP potential.
 
@@ -82,7 +82,7 @@ def _is_vasp_potential(file_content, min_hits=2):
     return False
 
 
-def _is_jth_potential(file_content, min_hits=9):
+def _is_jth_potential(file_content: str, min_hits: int = 9) -> bool:
     """
     Check if the file content is a JTH potential.
 
@@ -106,6 +106,4 @@ def _is_jth_potential(file_content, min_hits=9):
         "DENVHAT_SIZE",
     ]
     terms_404 = [term for term in exp_terms if term not in file_content]
-    if len(terms_404) == 0:
-        return True
-    return False
+    return len(terms_404) == 0

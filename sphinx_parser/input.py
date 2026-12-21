@@ -1,33 +1,24 @@
-from functools import wraps
-from typing import Optional
+from __future__ import annotations
+
+from typing import Annotated
 
 import numpy as np
 from semantikon.converter import units
-from semantikon.metadata import u
 
-from sphinx_parser.toolkit import fill_values
-
-
-def _func_in_func(parentfunc):
-    @wraps(parentfunc)
-    def register(childfunc):
-        parentfunc.__dict__[childfunc.__name__.split("__")[-1]] = childfunc
-        return parentfunc
-
-    return register
+from sphinx_parser.toolkit import _func_in_func, fill_values
 
 
 @units
 def sphinx(
-    structure: Optional[dict] = None,
-    basis: Optional[dict] = None,
-    pawPot: Optional[dict] = None,
-    PAWHamiltonian: Optional[dict] = None,
-    spinConstraint: Optional[dict] = None,
-    initialGuess: Optional[dict] = None,
-    pseudoPot: Optional[dict] = None,
-    PWHamiltonian: Optional[dict] = None,
-    main: Optional[dict] = None,
+    structure: dict | None = None,
+    basis: dict | None = None,
+    pawPot: dict | None = None,
+    PAWHamiltonian: dict | None = None,
+    spinConstraint: dict | None = None,
+    initialGuess: dict | None = None,
+    pseudoPot: dict | None = None,
+    PWHamiltonian: dict | None = None,
+    main: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -62,13 +53,13 @@ def sphinx(
 @_func_in_func(sphinx)
 @units
 def _sphinx__structure(
-    cell: u(list, units="bohr"),
-    movable: Optional[bool] = None,
-    movableX: Optional[bool] = None,
-    movableY: Optional[bool] = None,
-    movableZ: Optional[bool] = None,
-    species: Optional[dict] = None,
-    symmetry: Optional[dict] = None,
+    cell: Annotated[list, {"units": "bohr"}],
+    movable: bool | None = None,
+    movableX: bool | None = None,
+    movableY: bool | None = None,
+    movableZ: bool | None = None,
+    species: dict | None = None,
+    symmetry: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -97,8 +88,8 @@ def _sphinx__structure(
 @_func_in_func(sphinx.structure)
 @units
 def _sphinx__structure__species(
-    element: Optional[str] = None,
-    atom: Optional[dict] = None,
+    element: str | None = None,
+    atom: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -117,14 +108,14 @@ def _sphinx__structure__species(
 @_func_in_func(sphinx.structure.species)
 @units
 def _sphinx__structure__species__atom(
-    coords: u(Optional[np.ndarray], units="bohr") = None,
-    relative: Optional[bool] = None,
-    movableLine: Optional[list] = None,
-    label: Optional[str] = None,
-    movable: Optional[bool] = None,
-    movableX: Optional[bool] = None,
-    movableY: Optional[bool] = None,
-    movableZ: Optional[bool] = None,
+    coords: Annotated[np.ndarray | None, {"units": "bohr"}] = None,
+    relative: bool | None = None,
+    movableLine: list | None = None,
+    label: str | None = None,
+    movable: bool | None = None,
+    movableX: bool | None = None,
+    movableY: bool | None = None,
+    movableZ: bool | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -155,7 +146,7 @@ def _sphinx__structure__species__atom(
 @_func_in_func(sphinx.structure)
 @units
 def _sphinx__structure__symmetry(
-    operator: Optional[dict] = None,
+    operator: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -190,13 +181,13 @@ def _sphinx__structure__symmetry__operator(
 @units
 def _sphinx__basis(
     eCut: float,
-    gCut: Optional[float] = None,
-    folding: Optional[int] = None,
-    mesh: Optional[list] = None,
-    meshAccuracy: Optional[float] = None,
-    saveMemory: Optional[bool] = None,
-    kPoint: Optional[dict] = None,
-    kPoints: Optional[dict] = None,
+    gCut: float | None = None,
+    folding: int | None = None,
+    mesh: list | None = None,
+    meshAccuracy: float | None = None,
+    saveMemory: bool | None = None,
+    kPoint: dict | None = None,
+    kPoints: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -228,8 +219,8 @@ def _sphinx__basis(
 @units
 def _sphinx__basis__kPoint(
     coords: np.ndarray,
-    relative: Optional[bool] = None,
-    weight: Optional[float] = None,
+    relative: bool | None = None,
+    weight: float | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -250,10 +241,10 @@ def _sphinx__basis__kPoint(
 @_func_in_func(sphinx.basis)
 @units
 def _sphinx__basis__kPoints(
-    relative: Optional[bool] = None,
-    dK: u(Optional[float], units="1/bohr") = None,
-    from_: Optional[dict] = None,
-    to: Optional[dict] = None,
+    relative: bool | None = None,
+    dK: Annotated[float | None, {"units": "1/bohr"}] = None,
+    from_: dict | None = None,
+    to: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -276,9 +267,9 @@ def _sphinx__basis__kPoints(
 @_func_in_func(sphinx.basis.kPoints)
 @units
 def _sphinx__basis__kPoints__from(
-    coords: u(np.ndarray, units="1/bohr"),
-    relative: Optional[bool] = None,
-    label: Optional[str] = None,
+    coords: Annotated[np.ndarray, {"units": "1/bohr"}],
+    relative: bool | None = None,
+    label: str | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -301,11 +292,11 @@ def _sphinx__basis__kPoints__from(
 @_func_in_func(sphinx.basis.kPoints)
 @units
 def _sphinx__basis__kPoints__to(
-    coords: u(np.ndarray, units="1/bohr"),
-    relative: Optional[bool] = None,
-    label: Optional[str] = None,
-    dK: u(Optional[float], units="1/bohr") = None,
-    nPoints: Optional[int] = None,
+    coords: Annotated[np.ndarray, {"units": "1/bohr"}],
+    relative: bool | None = None,
+    label: str | None = None,
+    dK: Annotated[float | None, {"units": "1/bohr"}] = None,
+    nPoints: int | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -332,7 +323,7 @@ def _sphinx__basis__kPoints__to(
 @_func_in_func(sphinx)
 @units
 def _sphinx__pawPot(
-    species: Optional[dict] = None,
+    species: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -353,13 +344,13 @@ def _sphinx__pawPot(
 def _sphinx__pawPot__species(
     potential: str,
     potType: str,
-    name: Optional[str] = None,
-    element: Optional[str] = None,
-    lMaxRho: Optional[int] = None,
-    angularGrid: Optional[int] = None,
-    nRadGrid: Optional[int] = None,
-    checkOverlap: Optional[bool] = None,
-    rPAW: Optional[float] = None,
+    name: str | None = None,
+    element: str | None = None,
+    lMaxRho: int | None = None,
+    angularGrid: int | None = None,
+    nRadGrid: int | None = None,
+    checkOverlap: bool | None = None,
+    rPAW: float | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -393,18 +384,18 @@ def _sphinx__pawPot__species(
 @units
 def _sphinx__PAWHamiltonian(
     xc: str,
-    ekt: u(Optional[float], units="eV") = None,
-    MethfesselPaxton: Optional[float] = None,
-    FermiDirac: Optional[int] = None,
-    nEmptyStates: Optional[int] = None,
-    nExcessElectrons: Optional[int] = None,
-    spinPolarized: Optional[bool] = None,
-    dipoleCorrection: Optional[bool] = None,
-    zField: Optional[float] = None,
-    vExt: Optional[dict] = None,
-    xcMesh: Optional[dict] = None,
-    vdwCorrection: Optional[dict] = None,
-    HubbardU: Optional[dict] = None,
+    ekt: Annotated[float | None, {"units": "eV"}] = None,
+    MethfesselPaxton: float | None = None,
+    FermiDirac: int | None = None,
+    nEmptyStates: int | None = None,
+    nExcessElectrons: int | None = None,
+    spinPolarized: bool | None = None,
+    dipoleCorrection: bool | None = None,
+    zField: Annotated[float | None, {"units": "hartree/bohr"}] = None,
+    vExt: dict | None = None,
+    xcMesh: dict | None = None,
+    vdwCorrection: dict | None = None,
+    HubbardU: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -416,8 +407,8 @@ def _sphinx__PAWHamiltonian(
         nEmptyStates (int): The number of empty states to include in the calculation. (Optional)
         nExcessElectrons (int): The number of excess electrons to include in the calculation. (Optional)
         spinPolarized (bool): Whether to perform a spin-polarized calculation. (Optional)
-        dipoleCorrection (bool): Use the dipole correction for slab systems. The in-plane lattice must be perpendicular to the z- axis, and the third basis vector must be aligned with the z-axis. For charged calculation, this requests the generalized dipole correction, which may need some care for initializing the charge (see charged in the initialGuess group). (Optional)
-        zField (float): Use an additional electric field along z when using the dipole correction (eV/bohr). (Optional)
+        dipoleCorrection (bool): Use the dipole correction for slab systems. The in-plane lattice must be perpendicular to the z-axis, and the third basis vector must be aligned with the z-axis. For charged calculation, this requests the generalized dipole correction, which may need some care for initializing the charge (see charged in the initialGuess group). (Optional)
+        zField (float): Use an additional electric field along z when using the dipole correction. Units: hartree/bohr. (Optional)
         vExt (dict): External potential. (Optional)
         xcMesh (dict): Mesh for the exchange-correlation potential. (Optional)
         vdwCorrection (dict): Van der Waals correction. (Optional)
@@ -465,8 +456,8 @@ def _sphinx__PAWHamiltonian__vExt(
 @units
 def _sphinx__PAWHamiltonian__xcMesh(
     eCut: float,
-    mesh: Optional[list] = None,
-    meshAccuracy: Optional[float] = None,
+    mesh: list | None = None,
+    meshAccuracy: float | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -490,7 +481,7 @@ def _sphinx__PAWHamiltonian__xcMesh(
 @units
 def _sphinx__PAWHamiltonian__vdwCorrection(
     method: str,
-    combinationRule: Optional[str] = None,
+    combinationRule: str | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -511,9 +502,10 @@ def _sphinx__PAWHamiltonian__vdwCorrection(
 @_func_in_func(sphinx.PAWHamiltonian)
 @units
 def _sphinx__PAWHamiltonian__HubbardU(
-    verbose: Optional[bool] = None,
-    AO: Optional[dict] = None,
-    MO: Optional[dict] = None,
+    verbose: bool | None = None,
+    site: dict | None = None,
+    AO: dict | None = None,
+    MO: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -521,12 +513,14 @@ def _sphinx__PAWHamiltonian__HubbardU(
 
     Args:
         verbose (bool): Verbose output. (Optional)
+        site (dict): Site. (Optional)
         AO (dict): AO. (Optional)
         MO (dict): The MO group within the HubbardU group defines on-site correlation corrections using MO orbital projectors. The molecular orbitals (MOs) are constructed from atomic orbitals (AOs) of given radial shape. This shape is defined in the orbital group. The MO projectors are constructed from AO projectors such that a normalized MO is projected to unity. The AO projectors include also the atomic PAW normalization. (Optional)
         wrap_string (bool): Whether to wrap string values in apostrophes.
     """
     return fill_values(
         verbose=verbose,
+        site=site,
         AO=AO,
         MO=MO,
         wrap_string=wrap_string,
@@ -535,8 +529,45 @@ def _sphinx__PAWHamiltonian__HubbardU(
 
 @_func_in_func(sphinx.PAWHamiltonian.HubbardU)
 @units
+def _sphinx__PAWHamiltonian__HubbardU__site(
+    element: str,
+    species: int | None = None,
+    label: str | None = None,
+    projectorType: str | None = None,
+    l: int | None = None,
+    U: Annotated[float | None, {"units": "eV"}] = None,
+    shift: Annotated[float | None, {"units": "eV"}] = None,
+    wrap_string: bool = True,
+):
+    """
+    Site
+
+    Args:
+        element (str): defines the element via its name.
+        species (int): defines the element via its species number (1,2,3...) within the input file. (Optional)
+        label (str): defines the relevant atoms via their label. All atoms must belong to the same species. See also label in the atom group. (Optional)
+        projectorType (str): use a single projector from the PAW potential. Counting starts at 1. l-channel is chosen automatically. (Optional)
+        l (int): use all projectors of a particular l-channel for projection. A radial truncation inside the PAW sphere is applied. Use rPAW in the pawPot group to change the radius. (Optional)
+        U (float): The Hubbard U value. Units: eV. (Optional)
+        shift (float): An additional energy shift of the projector. Units: eV. (Optional)
+        wrap_string (bool): Whether to wrap string values in apostrophes.
+    """
+    return fill_values(
+        element=element,
+        species=species,
+        label=label,
+        projectorType=projectorType,
+        l=l,
+        U=U,
+        shift=shift,
+        wrap_string=wrap_string,
+    )
+
+
+@_func_in_func(sphinx.PAWHamiltonian.HubbardU)
+@units
 def _sphinx__PAWHamiltonian__HubbardU__AO(
-    orbital: Optional[dict] = None,
+    orbital: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -557,8 +588,8 @@ def _sphinx__PAWHamiltonian__HubbardU__AO(
 def _sphinx__PAWHamiltonian__HubbardU__AO__orbital(
     file: str,
     iot: int,
-    fromPotential: Optional[bool] = None,
-    is_: Optional[int] = None,
+    fromPotential: bool | None = None,
+    is_: int | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -584,19 +615,19 @@ def _sphinx__PAWHamiltonian__HubbardU__AO__orbital(
 @units
 def _sphinx__PAWHamiltonian__HubbardU__MO(
     element: str,
-    orbital: Optional[dict] = None,
-    species: Optional[int] = None,
-    label: Optional[str] = None,
-    maxDist: u(Optional[float], units="bohr") = None,
-    minDist: u(Optional[float], units="bohr") = None,
-    nInterpolate: Optional[int] = None,
-    nRadGrid: Optional[int] = None,
-    rCut: u(Optional[float], units="bohr") = None,
-    cutWidth: u(Optional[float], units="bohr") = None,
-    mMO: Optional[int] = None,
-    sign: Optional[int] = None,
-    U: u(Optional[float], units="eV") = None,
-    shift: u(Optional[float], units="eV") = None,
+    orbital: dict | None = None,
+    species: int | None = None,
+    label: str | None = None,
+    maxDist: Annotated[float | None, {"units": "bohr"}] = None,
+    minDist: Annotated[float | None, {"units": "bohr"}] = None,
+    nInterpolate: int | None = None,
+    nRadGrid: int | None = None,
+    rCut: Annotated[float | None, {"units": "bohr"}] = None,
+    cutWidth: Annotated[float | None, {"units": "bohr"}] = None,
+    mMO: int | None = None,
+    sign: int | None = None,
+    U: Annotated[float | None, {"units": "eV"}] = None,
+    shift: Annotated[float | None, {"units": "eV"}] = None,
     wrap_string: bool = True,
 ):
     """
@@ -643,8 +674,8 @@ def _sphinx__PAWHamiltonian__HubbardU__MO(
 def _sphinx__PAWHamiltonian__HubbardU__MO__orbital(
     file: str,
     iot: int,
-    fromPotential: Optional[bool] = None,
-    is_: Optional[int] = None,
+    fromPotential: bool | None = None,
+    is_: int | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -669,9 +700,9 @@ def _sphinx__PAWHamiltonian__HubbardU__MO__orbital(
 @_func_in_func(sphinx)
 @units
 def _sphinx__spinConstraint(
-    label: Optional[str] = None,
-    constraint: Optional[float] = None,
-    file: Optional[str] = None,
+    label: str | None = None,
+    constraint: float | None = None,
+    file: str | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -692,12 +723,12 @@ def _sphinx__spinConstraint(
 @_func_in_func(sphinx)
 @units
 def _sphinx__initialGuess(
-    noWavesStorage: Optional[bool] = None,
-    noRhoStorage: Optional[bool] = None,
-    waves: Optional[dict] = None,
-    rho: Optional[dict] = None,
-    occupations: Optional[dict] = None,
-    exchange: Optional[dict] = None,
+    noWavesStorage: bool | None = None,
+    noRhoStorage: bool | None = None,
+    waves: dict | None = None,
+    rho: dict | None = None,
+    occupations: dict | None = None,
+    exchange: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -726,10 +757,10 @@ def _sphinx__initialGuess(
 @_func_in_func(sphinx.initialGuess)
 @units
 def _sphinx__initialGuess__waves(
-    file: Optional[str] = None,
-    random: Optional[bool] = None,
-    keepWavesOnDisk: Optional[bool] = None,
-    lcao: Optional[dict] = None,
+    file: str | None = None,
+    random: bool | None = None,
+    keepWavesOnDisk: bool | None = None,
+    lcao: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -752,8 +783,8 @@ def _sphinx__initialGuess__waves(
 @_func_in_func(sphinx.initialGuess.waves)
 @units
 def _sphinx__initialGuess__waves__lcao(
-    maxSteps: Optional[int] = None,
-    dEnergy: Optional[float] = None,
+    maxSteps: int | None = None,
+    dEnergy: float | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -772,19 +803,19 @@ def _sphinx__initialGuess__waves__lcao(
 @_func_in_func(sphinx.initialGuess)
 @units
 def _sphinx__initialGuess__rho(
-    file: Optional[str] = None,
-    fromWave: Optional[bool] = None,
-    random: Optional[bool] = None,
-    atomicOrbitals: Optional[bool] = None,
-    spinMoment: Optional[bool] = None,
-    atomicSpin: Optional[dict] = None,
-    charged: Optional[dict] = None,
+    file: str | None = None,
+    fromWaves: bool | None = None,
+    random: bool | None = None,
+    atomicOrbitals: bool | None = None,
+    spinMoment: bool | None = None,
+    atomicSpin: dict | None = None,
+    charged: dict | None = None,
     wrap_string: bool = True,
 ):
     """
     Args:
         file (str): Read density from this file. (Optional)
-        fromWave (bool): Compute from the wave functions (which must be from file in this case). (Optional)
+        fromWaves (bool): Compute from the wave functions (which must be from file in this case). (Optional)
         random (bool): Initialize density randomly. (Optional)
         atomicOrbitals (bool): Initialize density from atomic orbitals. (Optional)
         spinMoment (bool): When from atomic densities, apply a global spin polarization. (Optional)
@@ -794,7 +825,7 @@ def _sphinx__initialGuess__rho(
     """
     return fill_values(
         file=file,
-        fromWave=fromWave,
+        fromWaves=fromWaves,
         random=random,
         atomicOrbitals=atomicOrbitals,
         spinMoment=spinMoment,
@@ -807,9 +838,9 @@ def _sphinx__initialGuess__rho(
 @_func_in_func(sphinx.initialGuess.rho)
 @units
 def _sphinx__initialGuess__rho__atomicSpin(
-    spin: Optional[float] = None,
-    label: Optional[str] = None,
-    file: Optional[str] = None,
+    spin: float | None = None,
+    label: str | None = None,
+    file: str | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -833,9 +864,9 @@ def _sphinx__initialGuess__rho__atomicSpin(
 @units
 def _sphinx__initialGuess__rho__charged(
     charge: float,
-    beta: Optional[float] = None,
-    z: Optional[float] = None,
-    coords: u(Optional[np.ndarray], units="bohr") = None,
+    beta: float | None = None,
+    z: float | None = None,
+    coords: Annotated[np.ndarray | None, {"units": "bohr"}] = None,
     wrap_string: bool = True,
 ):
     """
@@ -858,9 +889,9 @@ def _sphinx__initialGuess__rho__charged(
 @_func_in_func(sphinx.initialGuess)
 @units
 def _sphinx__initialGuess__occupations(
-    kPoints: Optional[dict] = None,
-    spin: Optional[dict] = None,
-    bands: Optional[dict] = None,
+    kPoints: dict | None = None,
+    spin: dict | None = None,
+    bands: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -883,8 +914,8 @@ def _sphinx__initialGuess__occupations(
 @_func_in_func(sphinx.initialGuess.occupations)
 @units
 def _sphinx__initialGuess__occupations__kPoints(
-    spin: Optional[dict] = None,
-    bands: Optional[dict] = None,
+    spin: dict | None = None,
+    bands: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -903,7 +934,7 @@ def _sphinx__initialGuess__occupations__kPoints(
 @_func_in_func(sphinx.initialGuess.occupations.kPoints)
 @units
 def _sphinx__initialGuess__occupations__kPoints__spin(
-    bands: Optional[dict] = None,
+    bands: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -920,20 +951,20 @@ def _sphinx__initialGuess__occupations__kPoints__spin(
 @_func_in_func(sphinx.initialGuess.occupations.kPoints.spin)
 @units
 def _sphinx__initialGuess__occupations__kPoints__spin__bands(
-    value: list,
+    values: list,
     range_: list,
     focc: int,
     wrap_string: bool = True,
 ):
     """
     Args:
-        value (list): Specifically list the indices affected.
+        values (list): Specifically list the indices affected.
         range_ (list): Specify start and end index.
         focc (int): The occupation value.
         wrap_string (bool): Whether to wrap string values in apostrophes.
     """
     return fill_values(
-        value=value,
+        values=values,
         range_=range_,
         focc=focc,
         wrap_string=wrap_string,
@@ -943,20 +974,20 @@ def _sphinx__initialGuess__occupations__kPoints__spin__bands(
 @_func_in_func(sphinx.initialGuess.occupations.kPoints)
 @units
 def _sphinx__initialGuess__occupations__kPoints__bands(
-    value: list,
+    values: list,
     range_: list,
     focc: int,
     wrap_string: bool = True,
 ):
     """
     Args:
-        value (list): Specifically list the indices affected.
+        values (list): Specifically list the indices affected.
         range_ (list): Specify start and end index.
         focc (int): The occupation value.
         wrap_string (bool): Whether to wrap string values in apostrophes.
     """
     return fill_values(
-        value=value,
+        values=values,
         range_=range_,
         focc=focc,
         wrap_string=wrap_string,
@@ -966,7 +997,7 @@ def _sphinx__initialGuess__occupations__kPoints__bands(
 @_func_in_func(sphinx.initialGuess.occupations)
 @units
 def _sphinx__initialGuess__occupations__spin(
-    bands: Optional[dict] = None,
+    bands: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -983,20 +1014,20 @@ def _sphinx__initialGuess__occupations__spin(
 @_func_in_func(sphinx.initialGuess.occupations.spin)
 @units
 def _sphinx__initialGuess__occupations__spin__bands(
-    value: list,
+    values: list,
     range_: list,
     focc: int,
     wrap_string: bool = True,
 ):
     """
     Args:
-        value (list): Specifically list the indices affected.
+        values (list): Specifically list the indices affected.
         range_ (list): Specify start and end index.
         focc (int): The occupation value.
         wrap_string (bool): Whether to wrap string values in apostrophes.
     """
     return fill_values(
-        value=value,
+        values=values,
         range_=range_,
         focc=focc,
         wrap_string=wrap_string,
@@ -1006,20 +1037,20 @@ def _sphinx__initialGuess__occupations__spin__bands(
 @_func_in_func(sphinx.initialGuess.occupations)
 @units
 def _sphinx__initialGuess__occupations__bands(
-    value: list,
+    values: list,
     range_: list,
     focc: int,
     wrap_string: bool = True,
 ):
     """
     Args:
-        value (list): Specifically list the indices affected.
+        values (list): Specifically list the indices affected.
         range_ (list): Specify start and end index.
         focc (int): The occupation value.
         wrap_string (bool): Whether to wrap string values in apostrophes.
     """
     return fill_values(
-        value=value,
+        values=values,
         range_=range_,
         focc=focc,
         wrap_string=wrap_string,
@@ -1029,7 +1060,7 @@ def _sphinx__initialGuess__occupations__bands(
 @_func_in_func(sphinx.initialGuess)
 @units
 def _sphinx__initialGuess__exchange(
-    file: Optional[str] = None,
+    file: str | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -1048,7 +1079,7 @@ def _sphinx__initialGuess__exchange(
 @_func_in_func(sphinx)
 @units
 def _sphinx__pseudoPot(
-    species: Optional[dict] = None,
+    species: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -1079,8 +1110,8 @@ def _sphinx__pseudoPot__species(
     reciprocalMass: float,
     dampingMass: float,
     ionicMass: float,
-    element: Optional[str] = None,
-    lcaoOrbital: Optional[int] = None,
+    element: str | None = None,
+    lcaoOrbital: int | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -1120,14 +1151,14 @@ def _sphinx__pseudoPot__species(
 @units
 def _sphinx__PWHamiltonian(
     xc: str,
-    ekt: u(Optional[float], units="eV") = None,
-    MethfesselPaxton: Optional[float] = None,
-    FermiDirac: Optional[float] = None,
-    nEmptyStates: Optional[int] = None,
-    nExcessElectrons: Optional[int] = None,
-    spinPolarized: Optional[bool] = None,
-    dipoleCorrection: Optional[bool] = None,
-    zField: u(Optional[float], units="eV/bohr") = None,
+    ekt: Annotated[float | None, {"units": "eV"}] = None,
+    MethfesselPaxton: float | None = None,
+    FermiDirac: float | None = None,
+    nEmptyStates: int | None = None,
+    nExcessElectrons: int | None = None,
+    spinPolarized: bool | None = None,
+    dipoleCorrection: bool | None = None,
+    zField: Annotated[float | None, {"units": "eV/bohr"}] = None,
     wrap_string: bool = True,
 ):
     """
@@ -1163,6 +1194,7 @@ def _sphinx__main(wrap_string: bool = True, **kwargs):
     """
     Args:
         scfDiag (dict): The scfDiag group selects and controls the iterative diagonalization + density mixing algorithm for the solution of the Kohn-Sham DFT equations. (Optional)
+        CCG (dict): The CCG group selects and controls the direct minimization algorithm for the solution of the Kohn-Sham DFT equations. (Optional)
         QN (dict): The QN group selects and controls the geometry optimization via quasi-Newton scheme with BFGS updates. Note: In general, ricQN is the faster algorithm. (Optional)
         linQN (dict): The linQN group selects and controls the geometry optimization via linear quasi-Newton scheme with BFGS updates. Note: In general, ricQN is the faster algorithm. (Optional)
         ricQN (dict): (Optional)
@@ -1177,26 +1209,27 @@ def _sphinx__main(wrap_string: bool = True, **kwargs):
 @_func_in_func(sphinx.main)
 @units
 def _sphinx__main__scfDiag(
-    dEnergy: u(Optional[float], units="hartree") = None,
-    maxSteps: Optional[int] = None,
-    maxResidue: Optional[float] = None,
-    printSteps: Optional[int] = None,
-    mixingMethod: Optional[str] = None,
-    nPulaySteps: Optional[int] = None,
-    rhoMixing: Optional[float] = None,
-    spinMixing: Optional[float] = None,
-    keepRhoFixed: Optional[bool] = None,
-    keepOccFixed: Optional[bool] = None,
-    keepSpinFixed: Optional[bool] = None,
-    spinMoment: Optional[float] = None,
-    ekt: u(Optional[float], units="eV") = None,
-    dipoleCorrection: Optional[bool] = None,
-    dSpinMoment: Optional[float] = None,
-    noRhoStorage: Optional[bool] = None,
-    noWavesStorage: Optional[bool] = None,
-    CCG: Optional[dict] = None,
-    blockCCG: Optional[dict] = None,
-    preconditioner: Optional[dict] = None,
+    dEnergy: Annotated[float | None, {"units": "hartree"}] = None,
+    maxSteps: int | None = None,
+    maxResidue: float | None = None,
+    printSteps: int | None = None,
+    mixingMethod: str | None = None,
+    nPulaySteps: int | None = None,
+    rhoMixing: float | None = None,
+    spinMixing: float | None = None,
+    keepRhoFixed: bool | None = None,
+    keepOccFixed: bool | None = None,
+    keepSpinFixed: bool | None = None,
+    spinMoment: float | None = None,
+    ekt: Annotated[float | None, {"units": "eV"}] = None,
+    dipoleCorrection: bool | None = None,
+    dSpinMoment: float | None = None,
+    noRhoStorage: bool | None = None,
+    noWavesStorage: bool | None = None,
+    xcMesh: dict | None = None,
+    CCG: dict | None = None,
+    blockCCG: dict | None = None,
+    preconditioner: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -1220,7 +1253,8 @@ def _sphinx__main__scfDiag(
         dSpinMoment (float): accuracy of iterative enforcement of spin constraints. Default: 1e-8. (Optional)
         noRhoStorage (bool): Do not write rho.sxb. (Optional)
         noWavesStorage (bool): Do not write waves.sxb. (Optional)
-        CCG (dict): The CCG group selects and controls the direct minimization algorithm for the solution of the Kohn-Sham DFT equations. (Optional)
+        xcMesh (dict): Mesh for the exchange-correlation potential. (Optional)
+        CCG (dict): The CCG group (within the scfDiag group) selects conjugate-gradient algorithm for (inner-loop) iterative diagonalization. After all states have been updated, a subspace diagonalization is performed. This algorithm works best for very small systems. For larger systems (> 5 states), the blockCCG is superior. (Optional)
         blockCCG (dict): The blockCCG group (within the scfDiag group) selects the block-conjugate-gradient algorithm for (inner-loop) iterative diagonalization. After all states have been updated, a subspace diagonalization is performed. This algorithm works best for larger systems (> 5 states). (Optional)
         preconditioner (dict): The preconditioner group defines the density preconditioner, i.e., a transformation of the observed (or predicted) difference between the input and output density to the applied changes to the input density. An ideal preconditioner models the screening behavior of the system and is able to include the expected screening response into the suggested density change. Selecting an appropriate preconditioner, that rejects the screening properties of the system at hand, is a key to an efficient (i.e. fast) convergence. The preconditioner does not affect the converged result. (Optional)
         wrap_string (bool): Whether to wrap string values in apostrophes.
@@ -1243,6 +1277,7 @@ def _sphinx__main__scfDiag(
         dSpinMoment=dSpinMoment,
         noRhoStorage=noRhoStorage,
         noWavesStorage=noWavesStorage,
+        xcMesh=xcMesh,
         CCG=CCG,
         blockCCG=blockCCG,
         preconditioner=preconditioner,
@@ -1252,49 +1287,78 @@ def _sphinx__main__scfDiag(
 
 @_func_in_func(sphinx.main.scfDiag)
 @units
-def _sphinx__main__scfDiag__CCG(
-    dEnergy: Optional[float] = None,
-    maxSteps: Optional[int] = None,
-    printSteps: Optional[int] = None,
-    initialDiag: Optional[bool] = None,
-    finalDiag: Optional[bool] = None,
-    kappa: Optional[float] = None,
-    keepOccFixed: Optional[bool] = None,
-    ekt: u(Optional[float], units="eV") = None,
-    dipoleCorrection: Optional[bool] = None,
-    noRhoStorage: Optional[bool] = None,
-    noWavesStorage: Optional[bool] = None,
+def _sphinx__main__scfDiag__xcMesh(
+    eCut: float,
+    mesh: list | None = None,
+    meshAccuracy: float | None = None,
     wrap_string: bool = True,
 ):
     """
-    The CCG group selects and controls the direct minimization algorithm for the solution of the Kohn-Sham DFT equations
+    Mesh for the exchange-correlation potential
 
     Args:
-        dEnergy (float): Use these settings until energy change fall below this threshold. Default: 1e-8. (Optional)
-        maxSteps (int): Max. number of steps to perform. (Optional)
-        printSteps (int): Print convergence status every n steps. Default: 10. (Optional)
-        initialDiag (bool): Perform iterative wave-function optimization based on the initial density. Default: True. (Optional)
-        finalDiag (bool): Perform iterative wave-function optimization based on the final density. (Optional)
-        kappa (float): Perform subspace diagonalization at the end. (optional) Initial mixing between subspace Hamiltonian and wave-function updates. If set to a negative value, the value of κ will be fixed at the absolute value. Otherwise, κ is adapted on the fly. (Optional)
-        keepOccFixed (bool): Do not update the occupation numbers. (Optional)
-        ekt (float): Override electronic temperature setting in the Hamiltonian group. Units: eV. (Optional)
-        dipoleCorrection (bool): Override the dipole correction setting in the Hamiltonian group. (Optional)
-        noRhoStorage (bool): Do not write rho.sxb. (Optional)
-        noWavesStorage (bool): Do not write waves.sxb. (Optional)
+        eCut (float): The energy cutoff for the mesh.
+        mesh (list): The mesh for the exchange-correlation potential. (Optional)
+        meshAccuracy (float): The accuracy of the mesh. (Optional)
         wrap_string (bool): Whether to wrap string values in apostrophes.
     """
     return fill_values(
+        eCut=eCut,
+        mesh=mesh,
+        meshAccuracy=meshAccuracy,
+        wrap_string=wrap_string,
+    )
+
+
+@_func_in_func(sphinx.main.scfDiag)
+@units
+def _sphinx__main__scfDiag__CCG(
+    dRelEps: float | None = None,
+    maxStepsCCG: int | None = None,
+    dEnergy: float | None = None,
+    xcMesh: dict | None = None,
+    wrap_string: bool = True,
+):
+    """
+    The CCG group (within the scfDiag group) selects conjugate-gradient algorithm for (inner-loop) iterative diagonalization. After all states have been updated, a subspace diagonalization is performed. This algorithm works best for very small systems. For larger systems (> 5 states), the blockCCG is superior.
+
+    Args:
+        dRelEps (float): Stop iterating when the change in eigenvalue falls below this fraction of the change in the first (steepest-descent) step. (Optional)
+        maxStepsCCG (int): Max. number of steps to perform. Default: 5. (Optional)
+        dEnergy (float): Use these settings until energy change fall below this threshold. (Optional)
+        xcMesh (dict): Mesh for the exchange-correlation potential. (Optional)
+        wrap_string (bool): Whether to wrap string values in apostrophes.
+    """
+    return fill_values(
+        dRelEps=dRelEps,
+        maxStepsCCG=maxStepsCCG,
         dEnergy=dEnergy,
-        maxSteps=maxSteps,
-        printSteps=printSteps,
-        initialDiag=initialDiag,
-        finalDiag=finalDiag,
-        kappa=kappa,
-        keepOccFixed=keepOccFixed,
-        ekt=ekt,
-        dipoleCorrection=dipoleCorrection,
-        noRhoStorage=noRhoStorage,
-        noWavesStorage=noWavesStorage,
+        xcMesh=xcMesh,
+        wrap_string=wrap_string,
+    )
+
+
+@_func_in_func(sphinx.main.scfDiag.CCG)
+@units
+def _sphinx__main__scfDiag__CCG__xcMesh(
+    eCut: float,
+    mesh: list | None = None,
+    meshAccuracy: float | None = None,
+    wrap_string: bool = True,
+):
+    """
+    Mesh for the exchange-correlation potential
+
+    Args:
+        eCut (float): The energy cutoff for the mesh.
+        mesh (list): The mesh for the exchange-correlation potential. (Optional)
+        meshAccuracy (float): The accuracy of the mesh. (Optional)
+        wrap_string (bool): Whether to wrap string values in apostrophes.
+    """
+    return fill_values(
+        eCut=eCut,
+        mesh=mesh,
+        meshAccuracy=meshAccuracy,
         wrap_string=wrap_string,
     )
 
@@ -1302,13 +1366,14 @@ def _sphinx__main__scfDiag__CCG(
 @_func_in_func(sphinx.main.scfDiag)
 @units
 def _sphinx__main__scfDiag__blockCCG(
-    dRelEps: Optional[float] = None,
-    maxStepsCCG: Optional[int] = None,
-    blockSize: Optional[int] = None,
-    nSloppy: Optional[int] = None,
-    dEnergy: Optional[float] = None,
-    verbose: Optional[bool] = None,
-    numericalLimit: Optional[float] = None,
+    dRelEps: float | None = None,
+    maxStepsCCG: int | None = None,
+    blockSize: int | None = None,
+    nSloppy: int | None = None,
+    dEnergy: float | None = None,
+    verbose: bool | None = None,
+    numericalLimit: bool | None = None,
+    xcMesh: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -1321,7 +1386,8 @@ def _sphinx__main__scfDiag__blockCCG(
         nSloppy (int): Number of sloppy steps. (Optional)
         dEnergy (float): Use these settings until energy change fall below this threshold. (Optional)
         verbose (bool): Verbose output. (Optional)
-        numericalLimit (float): Stop iterating when approaching the numerical limit. (Optional)
+        numericalLimit (bool): Stop iterating when approaching the numerical limit. (Optional)
+        xcMesh (dict): Mesh for the exchange-correlation potential. (Optional)
         wrap_string (bool): Whether to wrap string values in apostrophes.
     """
     return fill_values(
@@ -1332,6 +1398,32 @@ def _sphinx__main__scfDiag__blockCCG(
         dEnergy=dEnergy,
         verbose=verbose,
         numericalLimit=numericalLimit,
+        xcMesh=xcMesh,
+        wrap_string=wrap_string,
+    )
+
+
+@_func_in_func(sphinx.main.scfDiag.blockCCG)
+@units
+def _sphinx__main__scfDiag__blockCCG__xcMesh(
+    eCut: float,
+    mesh: list | None = None,
+    meshAccuracy: float | None = None,
+    wrap_string: bool = True,
+):
+    """
+    Mesh for the exchange-correlation potential
+
+    Args:
+        eCut (float): The energy cutoff for the mesh.
+        mesh (list): The mesh for the exchange-correlation potential. (Optional)
+        meshAccuracy (float): The accuracy of the mesh. (Optional)
+        wrap_string (bool): Whether to wrap string values in apostrophes.
+    """
+    return fill_values(
+        eCut=eCut,
+        mesh=mesh,
+        meshAccuracy=meshAccuracy,
         wrap_string=wrap_string,
     )
 
@@ -1340,9 +1432,9 @@ def _sphinx__main__scfDiag__blockCCG(
 @units
 def _sphinx__main__scfDiag__preconditioner(
     type_: str,
-    scaling: Optional[float] = None,
-    spinScaling: Optional[float] = None,
-    dielecConstant: Optional[float] = None,
+    scaling: float | None = None,
+    spinScaling: float | None = None,
+    dielecConstant: float | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -1366,15 +1458,92 @@ def _sphinx__main__scfDiag__preconditioner(
 
 @_func_in_func(sphinx.main)
 @units
+def _sphinx__main__CCG(
+    dEnergy: float | None = None,
+    maxSteps: int | None = None,
+    printSteps: int | None = None,
+    initialDiag: bool | None = None,
+    finalDiag: bool | None = None,
+    kappa: float | None = None,
+    keepOccFixed: bool | None = None,
+    ekt: Annotated[float | None, {"units": "eV"}] = None,
+    dipoleCorrection: bool | None = None,
+    noRhoStorage: bool | None = None,
+    noWavesStorage: bool | None = None,
+    xcMesh: dict | None = None,
+    wrap_string: bool = True,
+):
+    """
+    The CCG group selects and controls the direct minimization algorithm for the solution of the Kohn-Sham DFT equations
+
+    Args:
+        dEnergy (float): Use these settings until energy change fall below this threshold. Default: 1e-8. (Optional)
+        maxSteps (int): Max. number of steps to perform. (Optional)
+        printSteps (int): Print convergence status every n steps. Default: 10. (Optional)
+        initialDiag (bool): Perform iterative wave-function optimization based on the initial density. Default: True. (Optional)
+        finalDiag (bool): Perform iterative wave-function optimization based on the final density. (Optional)
+        kappa (float): Perform subspace diagonalization at the end. (optional) Initial mixing between subspace Hamiltonian and wave-function updates. If set to a negative value, the value of κ will be fixed at the absolute value. Otherwise, κ is adapted on the fly. (Optional)
+        keepOccFixed (bool): Do not update the occupation numbers. (Optional)
+        ekt (float): Override electronic temperature setting in the Hamiltonian group. Units: eV. (Optional)
+        dipoleCorrection (bool): Override the dipole correction setting in the Hamiltonian group. (Optional)
+        noRhoStorage (bool): Do not write rho.sxb. (Optional)
+        noWavesStorage (bool): Do not write waves.sxb. (Optional)
+        xcMesh (dict): Mesh for the exchange-correlation potential. (Optional)
+        wrap_string (bool): Whether to wrap string values in apostrophes.
+    """
+    return fill_values(
+        dEnergy=dEnergy,
+        maxSteps=maxSteps,
+        printSteps=printSteps,
+        initialDiag=initialDiag,
+        finalDiag=finalDiag,
+        kappa=kappa,
+        keepOccFixed=keepOccFixed,
+        ekt=ekt,
+        dipoleCorrection=dipoleCorrection,
+        noRhoStorage=noRhoStorage,
+        noWavesStorage=noWavesStorage,
+        xcMesh=xcMesh,
+        wrap_string=wrap_string,
+    )
+
+
+@_func_in_func(sphinx.main.CCG)
+@units
+def _sphinx__main__CCG__xcMesh(
+    eCut: float,
+    mesh: list | None = None,
+    meshAccuracy: float | None = None,
+    wrap_string: bool = True,
+):
+    """
+    Mesh for the exchange-correlation potential
+
+    Args:
+        eCut (float): The energy cutoff for the mesh.
+        mesh (list): The mesh for the exchange-correlation potential. (Optional)
+        meshAccuracy (float): The accuracy of the mesh. (Optional)
+        wrap_string (bool): Whether to wrap string values in apostrophes.
+    """
+    return fill_values(
+        eCut=eCut,
+        mesh=mesh,
+        meshAccuracy=meshAccuracy,
+        wrap_string=wrap_string,
+    )
+
+
+@_func_in_func(sphinx.main)
+@units
 def _sphinx__main__QN(
-    maxSteps: Optional[int] = None,
-    dX: u(Optional[float], units="bohr") = None,
-    dF: u(Optional[float], units="hartree/bohr") = None,
-    dEnergy: u(Optional[float], units="hartree") = None,
-    maxStepLength: u(Optional[float], units="bohr") = None,
-    hessian: Optional[str] = None,
-    driftFilter: Optional[bool] = None,
-    bornOppenheimer: Optional[dict] = None,
+    maxSteps: int | None = None,
+    dX: Annotated[float | None, {"units": "bohr"}] = None,
+    dF: Annotated[float | None, {"units": "hartree/bohr"}] = None,
+    dEnergy: Annotated[float | None, {"units": "hartree"}] = None,
+    maxStepLength: Annotated[float | None, {"units": "bohr"}] = None,
+    hessian: str | None = None,
+    driftFilter: bool | None = None,
+    bornOppenheimer: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -1407,7 +1576,7 @@ def _sphinx__main__QN(
 @_func_in_func(sphinx.main.QN)
 @units
 def _sphinx__main__QN__bornOppenheimer(
-    scfDiag: Optional[dict] = None,
+    scfDiag: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -1426,26 +1595,27 @@ def _sphinx__main__QN__bornOppenheimer(
 @_func_in_func(sphinx.main.QN.bornOppenheimer)
 @units
 def _sphinx__main__QN__bornOppenheimer__scfDiag(
-    dEnergy: u(Optional[float], units="hartree") = None,
-    maxSteps: Optional[int] = None,
-    maxResidue: Optional[float] = None,
-    printSteps: Optional[int] = None,
-    mixingMethod: Optional[str] = None,
-    nPulaySteps: Optional[int] = None,
-    rhoMixing: Optional[float] = None,
-    spinMixing: Optional[float] = None,
-    keepRhoFixed: Optional[bool] = None,
-    keepOccFixed: Optional[bool] = None,
-    keepSpinFixed: Optional[bool] = None,
-    spinMoment: Optional[float] = None,
-    ekt: u(Optional[float], units="eV") = None,
-    dipoleCorrection: Optional[bool] = None,
-    dSpinMoment: Optional[float] = None,
-    noRhoStorage: Optional[bool] = None,
-    noWavesStorage: Optional[bool] = None,
-    CCG: Optional[dict] = None,
-    blockCCG: Optional[dict] = None,
-    preconditioner: Optional[dict] = None,
+    dEnergy: Annotated[float | None, {"units": "hartree"}] = None,
+    maxSteps: int | None = None,
+    maxResidue: float | None = None,
+    printSteps: int | None = None,
+    mixingMethod: str | None = None,
+    nPulaySteps: int | None = None,
+    rhoMixing: float | None = None,
+    spinMixing: float | None = None,
+    keepRhoFixed: bool | None = None,
+    keepOccFixed: bool | None = None,
+    keepSpinFixed: bool | None = None,
+    spinMoment: float | None = None,
+    ekt: Annotated[float | None, {"units": "eV"}] = None,
+    dipoleCorrection: bool | None = None,
+    dSpinMoment: float | None = None,
+    noRhoStorage: bool | None = None,
+    noWavesStorage: bool | None = None,
+    xcMesh: dict | None = None,
+    CCG: dict | None = None,
+    blockCCG: dict | None = None,
+    preconditioner: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -1469,7 +1639,8 @@ def _sphinx__main__QN__bornOppenheimer__scfDiag(
         dSpinMoment (float): accuracy of iterative enforcement of spin constraints. Default: 1e-8. (Optional)
         noRhoStorage (bool): Do not write rho.sxb. (Optional)
         noWavesStorage (bool): Do not write waves.sxb. (Optional)
-        CCG (dict): The CCG group selects and controls the direct minimization algorithm for the solution of the Kohn-Sham DFT equations. (Optional)
+        xcMesh (dict): Mesh for the exchange-correlation potential. (Optional)
+        CCG (dict): The CCG group (within the scfDiag group) selects conjugate-gradient algorithm for (inner-loop) iterative diagonalization. After all states have been updated, a subspace diagonalization is performed. This algorithm works best for very small systems. For larger systems (> 5 states), the blockCCG is superior. (Optional)
         blockCCG (dict): The blockCCG group (within the scfDiag group) selects the block-conjugate-gradient algorithm for (inner-loop) iterative diagonalization. After all states have been updated, a subspace diagonalization is performed. This algorithm works best for larger systems (> 5 states). (Optional)
         preconditioner (dict): The preconditioner group defines the density preconditioner, i.e., a transformation of the observed (or predicted) difference between the input and output density to the applied changes to the input density. An ideal preconditioner models the screening behavior of the system and is able to include the expected screening response into the suggested density change. Selecting an appropriate preconditioner, that rejects the screening properties of the system at hand, is a key to an efficient (i.e. fast) convergence. The preconditioner does not affect the converged result. (Optional)
         wrap_string (bool): Whether to wrap string values in apostrophes.
@@ -1492,6 +1663,7 @@ def _sphinx__main__QN__bornOppenheimer__scfDiag(
         dSpinMoment=dSpinMoment,
         noRhoStorage=noRhoStorage,
         noWavesStorage=noWavesStorage,
+        xcMesh=xcMesh,
         CCG=CCG,
         blockCCG=blockCCG,
         preconditioner=preconditioner,
@@ -1501,49 +1673,78 @@ def _sphinx__main__QN__bornOppenheimer__scfDiag(
 
 @_func_in_func(sphinx.main.QN.bornOppenheimer.scfDiag)
 @units
-def _sphinx__main__QN__bornOppenheimer__scfDiag__CCG(
-    dEnergy: Optional[float] = None,
-    maxSteps: Optional[int] = None,
-    printSteps: Optional[int] = None,
-    initialDiag: Optional[bool] = None,
-    finalDiag: Optional[bool] = None,
-    kappa: Optional[float] = None,
-    keepOccFixed: Optional[bool] = None,
-    ekt: u(Optional[float], units="eV") = None,
-    dipoleCorrection: Optional[bool] = None,
-    noRhoStorage: Optional[bool] = None,
-    noWavesStorage: Optional[bool] = None,
+def _sphinx__main__QN__bornOppenheimer__scfDiag__xcMesh(
+    eCut: float,
+    mesh: list | None = None,
+    meshAccuracy: float | None = None,
     wrap_string: bool = True,
 ):
     """
-    The CCG group selects and controls the direct minimization algorithm for the solution of the Kohn-Sham DFT equations
+    Mesh for the exchange-correlation potential
 
     Args:
-        dEnergy (float): Use these settings until energy change fall below this threshold. Default: 1e-8. (Optional)
-        maxSteps (int): Max. number of steps to perform. (Optional)
-        printSteps (int): Print convergence status every n steps. Default: 10. (Optional)
-        initialDiag (bool): Perform iterative wave-function optimization based on the initial density. Default: True. (Optional)
-        finalDiag (bool): Perform iterative wave-function optimization based on the final density. (Optional)
-        kappa (float): Perform subspace diagonalization at the end. (optional) Initial mixing between subspace Hamiltonian and wave-function updates. If set to a negative value, the value of κ will be fixed at the absolute value. Otherwise, κ is adapted on the fly. (Optional)
-        keepOccFixed (bool): Do not update the occupation numbers. (Optional)
-        ekt (float): Override electronic temperature setting in the Hamiltonian group. Units: eV. (Optional)
-        dipoleCorrection (bool): Override the dipole correction setting in the Hamiltonian group. (Optional)
-        noRhoStorage (bool): Do not write rho.sxb. (Optional)
-        noWavesStorage (bool): Do not write waves.sxb. (Optional)
+        eCut (float): The energy cutoff for the mesh.
+        mesh (list): The mesh for the exchange-correlation potential. (Optional)
+        meshAccuracy (float): The accuracy of the mesh. (Optional)
         wrap_string (bool): Whether to wrap string values in apostrophes.
     """
     return fill_values(
+        eCut=eCut,
+        mesh=mesh,
+        meshAccuracy=meshAccuracy,
+        wrap_string=wrap_string,
+    )
+
+
+@_func_in_func(sphinx.main.QN.bornOppenheimer.scfDiag)
+@units
+def _sphinx__main__QN__bornOppenheimer__scfDiag__CCG(
+    dRelEps: float | None = None,
+    maxStepsCCG: int | None = None,
+    dEnergy: float | None = None,
+    xcMesh: dict | None = None,
+    wrap_string: bool = True,
+):
+    """
+    The CCG group (within the scfDiag group) selects conjugate-gradient algorithm for (inner-loop) iterative diagonalization. After all states have been updated, a subspace diagonalization is performed. This algorithm works best for very small systems. For larger systems (> 5 states), the blockCCG is superior.
+
+    Args:
+        dRelEps (float): Stop iterating when the change in eigenvalue falls below this fraction of the change in the first (steepest-descent) step. (Optional)
+        maxStepsCCG (int): Max. number of steps to perform. Default: 5. (Optional)
+        dEnergy (float): Use these settings until energy change fall below this threshold. (Optional)
+        xcMesh (dict): Mesh for the exchange-correlation potential. (Optional)
+        wrap_string (bool): Whether to wrap string values in apostrophes.
+    """
+    return fill_values(
+        dRelEps=dRelEps,
+        maxStepsCCG=maxStepsCCG,
         dEnergy=dEnergy,
-        maxSteps=maxSteps,
-        printSteps=printSteps,
-        initialDiag=initialDiag,
-        finalDiag=finalDiag,
-        kappa=kappa,
-        keepOccFixed=keepOccFixed,
-        ekt=ekt,
-        dipoleCorrection=dipoleCorrection,
-        noRhoStorage=noRhoStorage,
-        noWavesStorage=noWavesStorage,
+        xcMesh=xcMesh,
+        wrap_string=wrap_string,
+    )
+
+
+@_func_in_func(sphinx.main.QN.bornOppenheimer.scfDiag.CCG)
+@units
+def _sphinx__main__QN__bornOppenheimer__scfDiag__CCG__xcMesh(
+    eCut: float,
+    mesh: list | None = None,
+    meshAccuracy: float | None = None,
+    wrap_string: bool = True,
+):
+    """
+    Mesh for the exchange-correlation potential
+
+    Args:
+        eCut (float): The energy cutoff for the mesh.
+        mesh (list): The mesh for the exchange-correlation potential. (Optional)
+        meshAccuracy (float): The accuracy of the mesh. (Optional)
+        wrap_string (bool): Whether to wrap string values in apostrophes.
+    """
+    return fill_values(
+        eCut=eCut,
+        mesh=mesh,
+        meshAccuracy=meshAccuracy,
         wrap_string=wrap_string,
     )
 
@@ -1551,13 +1752,14 @@ def _sphinx__main__QN__bornOppenheimer__scfDiag__CCG(
 @_func_in_func(sphinx.main.QN.bornOppenheimer.scfDiag)
 @units
 def _sphinx__main__QN__bornOppenheimer__scfDiag__blockCCG(
-    dRelEps: Optional[float] = None,
-    maxStepsCCG: Optional[int] = None,
-    blockSize: Optional[int] = None,
-    nSloppy: Optional[int] = None,
-    dEnergy: Optional[float] = None,
-    verbose: Optional[bool] = None,
-    numericalLimit: Optional[float] = None,
+    dRelEps: float | None = None,
+    maxStepsCCG: int | None = None,
+    blockSize: int | None = None,
+    nSloppy: int | None = None,
+    dEnergy: float | None = None,
+    verbose: bool | None = None,
+    numericalLimit: bool | None = None,
+    xcMesh: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -1570,7 +1772,8 @@ def _sphinx__main__QN__bornOppenheimer__scfDiag__blockCCG(
         nSloppy (int): Number of sloppy steps. (Optional)
         dEnergy (float): Use these settings until energy change fall below this threshold. (Optional)
         verbose (bool): Verbose output. (Optional)
-        numericalLimit (float): Stop iterating when approaching the numerical limit. (Optional)
+        numericalLimit (bool): Stop iterating when approaching the numerical limit. (Optional)
+        xcMesh (dict): Mesh for the exchange-correlation potential. (Optional)
         wrap_string (bool): Whether to wrap string values in apostrophes.
     """
     return fill_values(
@@ -1581,6 +1784,32 @@ def _sphinx__main__QN__bornOppenheimer__scfDiag__blockCCG(
         dEnergy=dEnergy,
         verbose=verbose,
         numericalLimit=numericalLimit,
+        xcMesh=xcMesh,
+        wrap_string=wrap_string,
+    )
+
+
+@_func_in_func(sphinx.main.QN.bornOppenheimer.scfDiag.blockCCG)
+@units
+def _sphinx__main__QN__bornOppenheimer__scfDiag__blockCCG__xcMesh(
+    eCut: float,
+    mesh: list | None = None,
+    meshAccuracy: float | None = None,
+    wrap_string: bool = True,
+):
+    """
+    Mesh for the exchange-correlation potential
+
+    Args:
+        eCut (float): The energy cutoff for the mesh.
+        mesh (list): The mesh for the exchange-correlation potential. (Optional)
+        meshAccuracy (float): The accuracy of the mesh. (Optional)
+        wrap_string (bool): Whether to wrap string values in apostrophes.
+    """
+    return fill_values(
+        eCut=eCut,
+        mesh=mesh,
+        meshAccuracy=meshAccuracy,
         wrap_string=wrap_string,
     )
 
@@ -1589,9 +1818,9 @@ def _sphinx__main__QN__bornOppenheimer__scfDiag__blockCCG(
 @units
 def _sphinx__main__QN__bornOppenheimer__scfDiag__preconditioner(
     type_: str,
-    scaling: Optional[float] = None,
-    spinScaling: Optional[float] = None,
-    dielecConstant: Optional[float] = None,
+    scaling: float | None = None,
+    spinScaling: float | None = None,
+    dielecConstant: float | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -1616,15 +1845,15 @@ def _sphinx__main__QN__bornOppenheimer__scfDiag__preconditioner(
 @_func_in_func(sphinx.main)
 @units
 def _sphinx__main__linQN(
-    maxSteps: Optional[int] = None,
-    dX: u(Optional[float], units="bohr") = None,
-    dF: u(Optional[float], units="hartree/bohr") = None,
-    dEnergy: u(Optional[float], units="hartree") = None,
-    maxStepLength: u(Optional[float], units="bohr") = None,
-    nProjectors: Optional[int] = None,
-    hessian: Optional[str] = None,
-    driftFilter: Optional[bool] = None,
-    bornOppenheimer: Optional[dict] = None,
+    maxSteps: int | None = None,
+    dX: Annotated[float | None, {"units": "bohr"}] = None,
+    dF: Annotated[float | None, {"units": "hartree/bohr"}] = None,
+    dEnergy: Annotated[float | None, {"units": "hartree"}] = None,
+    maxStepLength: Annotated[float | None, {"units": "bohr"}] = None,
+    nProjectors: int | None = None,
+    hessian: str | None = None,
+    driftFilter: bool | None = None,
+    bornOppenheimer: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -1659,7 +1888,7 @@ def _sphinx__main__linQN(
 @_func_in_func(sphinx.main.linQN)
 @units
 def _sphinx__main__linQN__bornOppenheimer(
-    scfDiag: Optional[dict] = None,
+    scfDiag: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -1678,26 +1907,27 @@ def _sphinx__main__linQN__bornOppenheimer(
 @_func_in_func(sphinx.main.linQN.bornOppenheimer)
 @units
 def _sphinx__main__linQN__bornOppenheimer__scfDiag(
-    dEnergy: u(Optional[float], units="hartree") = None,
-    maxSteps: Optional[int] = None,
-    maxResidue: Optional[float] = None,
-    printSteps: Optional[int] = None,
-    mixingMethod: Optional[str] = None,
-    nPulaySteps: Optional[int] = None,
-    rhoMixing: Optional[float] = None,
-    spinMixing: Optional[float] = None,
-    keepRhoFixed: Optional[bool] = None,
-    keepOccFixed: Optional[bool] = None,
-    keepSpinFixed: Optional[bool] = None,
-    spinMoment: Optional[float] = None,
-    ekt: u(Optional[float], units="eV") = None,
-    dipoleCorrection: Optional[bool] = None,
-    dSpinMoment: Optional[float] = None,
-    noRhoStorage: Optional[bool] = None,
-    noWavesStorage: Optional[bool] = None,
-    CCG: Optional[dict] = None,
-    blockCCG: Optional[dict] = None,
-    preconditioner: Optional[dict] = None,
+    dEnergy: Annotated[float | None, {"units": "hartree"}] = None,
+    maxSteps: int | None = None,
+    maxResidue: float | None = None,
+    printSteps: int | None = None,
+    mixingMethod: str | None = None,
+    nPulaySteps: int | None = None,
+    rhoMixing: float | None = None,
+    spinMixing: float | None = None,
+    keepRhoFixed: bool | None = None,
+    keepOccFixed: bool | None = None,
+    keepSpinFixed: bool | None = None,
+    spinMoment: float | None = None,
+    ekt: Annotated[float | None, {"units": "eV"}] = None,
+    dipoleCorrection: bool | None = None,
+    dSpinMoment: float | None = None,
+    noRhoStorage: bool | None = None,
+    noWavesStorage: bool | None = None,
+    xcMesh: dict | None = None,
+    CCG: dict | None = None,
+    blockCCG: dict | None = None,
+    preconditioner: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -1721,7 +1951,8 @@ def _sphinx__main__linQN__bornOppenheimer__scfDiag(
         dSpinMoment (float): accuracy of iterative enforcement of spin constraints. Default: 1e-8. (Optional)
         noRhoStorage (bool): Do not write rho.sxb. (Optional)
         noWavesStorage (bool): Do not write waves.sxb. (Optional)
-        CCG (dict): The CCG group selects and controls the direct minimization algorithm for the solution of the Kohn-Sham DFT equations. (Optional)
+        xcMesh (dict): Mesh for the exchange-correlation potential. (Optional)
+        CCG (dict): The CCG group (within the scfDiag group) selects conjugate-gradient algorithm for (inner-loop) iterative diagonalization. After all states have been updated, a subspace diagonalization is performed. This algorithm works best for very small systems. For larger systems (> 5 states), the blockCCG is superior. (Optional)
         blockCCG (dict): The blockCCG group (within the scfDiag group) selects the block-conjugate-gradient algorithm for (inner-loop) iterative diagonalization. After all states have been updated, a subspace diagonalization is performed. This algorithm works best for larger systems (> 5 states). (Optional)
         preconditioner (dict): The preconditioner group defines the density preconditioner, i.e., a transformation of the observed (or predicted) difference between the input and output density to the applied changes to the input density. An ideal preconditioner models the screening behavior of the system and is able to include the expected screening response into the suggested density change. Selecting an appropriate preconditioner, that rejects the screening properties of the system at hand, is a key to an efficient (i.e. fast) convergence. The preconditioner does not affect the converged result. (Optional)
         wrap_string (bool): Whether to wrap string values in apostrophes.
@@ -1744,6 +1975,7 @@ def _sphinx__main__linQN__bornOppenheimer__scfDiag(
         dSpinMoment=dSpinMoment,
         noRhoStorage=noRhoStorage,
         noWavesStorage=noWavesStorage,
+        xcMesh=xcMesh,
         CCG=CCG,
         blockCCG=blockCCG,
         preconditioner=preconditioner,
@@ -1753,49 +1985,78 @@ def _sphinx__main__linQN__bornOppenheimer__scfDiag(
 
 @_func_in_func(sphinx.main.linQN.bornOppenheimer.scfDiag)
 @units
-def _sphinx__main__linQN__bornOppenheimer__scfDiag__CCG(
-    dEnergy: Optional[float] = None,
-    maxSteps: Optional[int] = None,
-    printSteps: Optional[int] = None,
-    initialDiag: Optional[bool] = None,
-    finalDiag: Optional[bool] = None,
-    kappa: Optional[float] = None,
-    keepOccFixed: Optional[bool] = None,
-    ekt: u(Optional[float], units="eV") = None,
-    dipoleCorrection: Optional[bool] = None,
-    noRhoStorage: Optional[bool] = None,
-    noWavesStorage: Optional[bool] = None,
+def _sphinx__main__linQN__bornOppenheimer__scfDiag__xcMesh(
+    eCut: float,
+    mesh: list | None = None,
+    meshAccuracy: float | None = None,
     wrap_string: bool = True,
 ):
     """
-    The CCG group selects and controls the direct minimization algorithm for the solution of the Kohn-Sham DFT equations
+    Mesh for the exchange-correlation potential
 
     Args:
-        dEnergy (float): Use these settings until energy change fall below this threshold. Default: 1e-8. (Optional)
-        maxSteps (int): Max. number of steps to perform. (Optional)
-        printSteps (int): Print convergence status every n steps. Default: 10. (Optional)
-        initialDiag (bool): Perform iterative wave-function optimization based on the initial density. Default: True. (Optional)
-        finalDiag (bool): Perform iterative wave-function optimization based on the final density. (Optional)
-        kappa (float): Perform subspace diagonalization at the end. (optional) Initial mixing between subspace Hamiltonian and wave-function updates. If set to a negative value, the value of κ will be fixed at the absolute value. Otherwise, κ is adapted on the fly. (Optional)
-        keepOccFixed (bool): Do not update the occupation numbers. (Optional)
-        ekt (float): Override electronic temperature setting in the Hamiltonian group. Units: eV. (Optional)
-        dipoleCorrection (bool): Override the dipole correction setting in the Hamiltonian group. (Optional)
-        noRhoStorage (bool): Do not write rho.sxb. (Optional)
-        noWavesStorage (bool): Do not write waves.sxb. (Optional)
+        eCut (float): The energy cutoff for the mesh.
+        mesh (list): The mesh for the exchange-correlation potential. (Optional)
+        meshAccuracy (float): The accuracy of the mesh. (Optional)
         wrap_string (bool): Whether to wrap string values in apostrophes.
     """
     return fill_values(
+        eCut=eCut,
+        mesh=mesh,
+        meshAccuracy=meshAccuracy,
+        wrap_string=wrap_string,
+    )
+
+
+@_func_in_func(sphinx.main.linQN.bornOppenheimer.scfDiag)
+@units
+def _sphinx__main__linQN__bornOppenheimer__scfDiag__CCG(
+    dRelEps: float | None = None,
+    maxStepsCCG: int | None = None,
+    dEnergy: float | None = None,
+    xcMesh: dict | None = None,
+    wrap_string: bool = True,
+):
+    """
+    The CCG group (within the scfDiag group) selects conjugate-gradient algorithm for (inner-loop) iterative diagonalization. After all states have been updated, a subspace diagonalization is performed. This algorithm works best for very small systems. For larger systems (> 5 states), the blockCCG is superior.
+
+    Args:
+        dRelEps (float): Stop iterating when the change in eigenvalue falls below this fraction of the change in the first (steepest-descent) step. (Optional)
+        maxStepsCCG (int): Max. number of steps to perform. Default: 5. (Optional)
+        dEnergy (float): Use these settings until energy change fall below this threshold. (Optional)
+        xcMesh (dict): Mesh for the exchange-correlation potential. (Optional)
+        wrap_string (bool): Whether to wrap string values in apostrophes.
+    """
+    return fill_values(
+        dRelEps=dRelEps,
+        maxStepsCCG=maxStepsCCG,
         dEnergy=dEnergy,
-        maxSteps=maxSteps,
-        printSteps=printSteps,
-        initialDiag=initialDiag,
-        finalDiag=finalDiag,
-        kappa=kappa,
-        keepOccFixed=keepOccFixed,
-        ekt=ekt,
-        dipoleCorrection=dipoleCorrection,
-        noRhoStorage=noRhoStorage,
-        noWavesStorage=noWavesStorage,
+        xcMesh=xcMesh,
+        wrap_string=wrap_string,
+    )
+
+
+@_func_in_func(sphinx.main.linQN.bornOppenheimer.scfDiag.CCG)
+@units
+def _sphinx__main__linQN__bornOppenheimer__scfDiag__CCG__xcMesh(
+    eCut: float,
+    mesh: list | None = None,
+    meshAccuracy: float | None = None,
+    wrap_string: bool = True,
+):
+    """
+    Mesh for the exchange-correlation potential
+
+    Args:
+        eCut (float): The energy cutoff for the mesh.
+        mesh (list): The mesh for the exchange-correlation potential. (Optional)
+        meshAccuracy (float): The accuracy of the mesh. (Optional)
+        wrap_string (bool): Whether to wrap string values in apostrophes.
+    """
+    return fill_values(
+        eCut=eCut,
+        mesh=mesh,
+        meshAccuracy=meshAccuracy,
         wrap_string=wrap_string,
     )
 
@@ -1803,13 +2064,14 @@ def _sphinx__main__linQN__bornOppenheimer__scfDiag__CCG(
 @_func_in_func(sphinx.main.linQN.bornOppenheimer.scfDiag)
 @units
 def _sphinx__main__linQN__bornOppenheimer__scfDiag__blockCCG(
-    dRelEps: Optional[float] = None,
-    maxStepsCCG: Optional[int] = None,
-    blockSize: Optional[int] = None,
-    nSloppy: Optional[int] = None,
-    dEnergy: Optional[float] = None,
-    verbose: Optional[bool] = None,
-    numericalLimit: Optional[float] = None,
+    dRelEps: float | None = None,
+    maxStepsCCG: int | None = None,
+    blockSize: int | None = None,
+    nSloppy: int | None = None,
+    dEnergy: float | None = None,
+    verbose: bool | None = None,
+    numericalLimit: bool | None = None,
+    xcMesh: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -1822,7 +2084,8 @@ def _sphinx__main__linQN__bornOppenheimer__scfDiag__blockCCG(
         nSloppy (int): Number of sloppy steps. (Optional)
         dEnergy (float): Use these settings until energy change fall below this threshold. (Optional)
         verbose (bool): Verbose output. (Optional)
-        numericalLimit (float): Stop iterating when approaching the numerical limit. (Optional)
+        numericalLimit (bool): Stop iterating when approaching the numerical limit. (Optional)
+        xcMesh (dict): Mesh for the exchange-correlation potential. (Optional)
         wrap_string (bool): Whether to wrap string values in apostrophes.
     """
     return fill_values(
@@ -1833,6 +2096,32 @@ def _sphinx__main__linQN__bornOppenheimer__scfDiag__blockCCG(
         dEnergy=dEnergy,
         verbose=verbose,
         numericalLimit=numericalLimit,
+        xcMesh=xcMesh,
+        wrap_string=wrap_string,
+    )
+
+
+@_func_in_func(sphinx.main.linQN.bornOppenheimer.scfDiag.blockCCG)
+@units
+def _sphinx__main__linQN__bornOppenheimer__scfDiag__blockCCG__xcMesh(
+    eCut: float,
+    mesh: list | None = None,
+    meshAccuracy: float | None = None,
+    wrap_string: bool = True,
+):
+    """
+    Mesh for the exchange-correlation potential
+
+    Args:
+        eCut (float): The energy cutoff for the mesh.
+        mesh (list): The mesh for the exchange-correlation potential. (Optional)
+        meshAccuracy (float): The accuracy of the mesh. (Optional)
+        wrap_string (bool): Whether to wrap string values in apostrophes.
+    """
+    return fill_values(
+        eCut=eCut,
+        mesh=mesh,
+        meshAccuracy=meshAccuracy,
         wrap_string=wrap_string,
     )
 
@@ -1841,9 +2130,9 @@ def _sphinx__main__linQN__bornOppenheimer__scfDiag__blockCCG(
 @units
 def _sphinx__main__linQN__bornOppenheimer__scfDiag__preconditioner(
     type_: str,
-    scaling: Optional[float] = None,
-    spinScaling: Optional[float] = None,
-    dielecConstant: Optional[float] = None,
+    scaling: float | None = None,
+    spinScaling: float | None = None,
+    dielecConstant: float | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -1868,15 +2157,15 @@ def _sphinx__main__linQN__bornOppenheimer__scfDiag__preconditioner(
 @_func_in_func(sphinx.main)
 @units
 def _sphinx__main__ricQN(
-    maxSteps: Optional[int] = None,
-    dX: u(Optional[float], units="bohr") = None,
-    dF: u(Optional[float], units="hartree/bohr") = None,
-    dEnergy: u(Optional[float], units="hartree") = None,
-    maxStepLength: u(Optional[float], units="bohr") = None,
-    nProjectors: Optional[int] = None,
-    softModeDamping: u(Optional[float], units="hartree/bohr**2") = None,
-    driftFilter: Optional[bool] = None,
-    bornOppenheimer: Optional[dict] = None,
+    maxSteps: int | None = None,
+    dX: Annotated[float | None, {"units": "bohr"}] = None,
+    dF: Annotated[float | None, {"units": "hartree/bohr"}] = None,
+    dEnergy: Annotated[float | None, {"units": "hartree"}] = None,
+    maxStepLength: Annotated[float | None, {"units": "bohr"}] = None,
+    nProjectors: int | None = None,
+    softModeDamping: Annotated[float | None, {"units": "hartree/bohr**2"}] = None,
+    driftFilter: bool | None = None,
+    bornOppenheimer: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -1909,7 +2198,7 @@ def _sphinx__main__ricQN(
 @_func_in_func(sphinx.main.ricQN)
 @units
 def _sphinx__main__ricQN__bornOppenheimer(
-    scfDiag: Optional[dict] = None,
+    scfDiag: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -1928,26 +2217,27 @@ def _sphinx__main__ricQN__bornOppenheimer(
 @_func_in_func(sphinx.main.ricQN.bornOppenheimer)
 @units
 def _sphinx__main__ricQN__bornOppenheimer__scfDiag(
-    dEnergy: u(Optional[float], units="hartree") = None,
-    maxSteps: Optional[int] = None,
-    maxResidue: Optional[float] = None,
-    printSteps: Optional[int] = None,
-    mixingMethod: Optional[str] = None,
-    nPulaySteps: Optional[int] = None,
-    rhoMixing: Optional[float] = None,
-    spinMixing: Optional[float] = None,
-    keepRhoFixed: Optional[bool] = None,
-    keepOccFixed: Optional[bool] = None,
-    keepSpinFixed: Optional[bool] = None,
-    spinMoment: Optional[float] = None,
-    ekt: u(Optional[float], units="eV") = None,
-    dipoleCorrection: Optional[bool] = None,
-    dSpinMoment: Optional[float] = None,
-    noRhoStorage: Optional[bool] = None,
-    noWavesStorage: Optional[bool] = None,
-    CCG: Optional[dict] = None,
-    blockCCG: Optional[dict] = None,
-    preconditioner: Optional[dict] = None,
+    dEnergy: Annotated[float | None, {"units": "hartree"}] = None,
+    maxSteps: int | None = None,
+    maxResidue: float | None = None,
+    printSteps: int | None = None,
+    mixingMethod: str | None = None,
+    nPulaySteps: int | None = None,
+    rhoMixing: float | None = None,
+    spinMixing: float | None = None,
+    keepRhoFixed: bool | None = None,
+    keepOccFixed: bool | None = None,
+    keepSpinFixed: bool | None = None,
+    spinMoment: float | None = None,
+    ekt: Annotated[float | None, {"units": "eV"}] = None,
+    dipoleCorrection: bool | None = None,
+    dSpinMoment: float | None = None,
+    noRhoStorage: bool | None = None,
+    noWavesStorage: bool | None = None,
+    xcMesh: dict | None = None,
+    CCG: dict | None = None,
+    blockCCG: dict | None = None,
+    preconditioner: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -1971,7 +2261,8 @@ def _sphinx__main__ricQN__bornOppenheimer__scfDiag(
         dSpinMoment (float): accuracy of iterative enforcement of spin constraints. Default: 1e-8. (Optional)
         noRhoStorage (bool): Do not write rho.sxb. (Optional)
         noWavesStorage (bool): Do not write waves.sxb. (Optional)
-        CCG (dict): The CCG group selects and controls the direct minimization algorithm for the solution of the Kohn-Sham DFT equations. (Optional)
+        xcMesh (dict): Mesh for the exchange-correlation potential. (Optional)
+        CCG (dict): The CCG group (within the scfDiag group) selects conjugate-gradient algorithm for (inner-loop) iterative diagonalization. After all states have been updated, a subspace diagonalization is performed. This algorithm works best for very small systems. For larger systems (> 5 states), the blockCCG is superior. (Optional)
         blockCCG (dict): The blockCCG group (within the scfDiag group) selects the block-conjugate-gradient algorithm for (inner-loop) iterative diagonalization. After all states have been updated, a subspace diagonalization is performed. This algorithm works best for larger systems (> 5 states). (Optional)
         preconditioner (dict): The preconditioner group defines the density preconditioner, i.e., a transformation of the observed (or predicted) difference between the input and output density to the applied changes to the input density. An ideal preconditioner models the screening behavior of the system and is able to include the expected screening response into the suggested density change. Selecting an appropriate preconditioner, that rejects the screening properties of the system at hand, is a key to an efficient (i.e. fast) convergence. The preconditioner does not affect the converged result. (Optional)
         wrap_string (bool): Whether to wrap string values in apostrophes.
@@ -1994,6 +2285,7 @@ def _sphinx__main__ricQN__bornOppenheimer__scfDiag(
         dSpinMoment=dSpinMoment,
         noRhoStorage=noRhoStorage,
         noWavesStorage=noWavesStorage,
+        xcMesh=xcMesh,
         CCG=CCG,
         blockCCG=blockCCG,
         preconditioner=preconditioner,
@@ -2003,49 +2295,78 @@ def _sphinx__main__ricQN__bornOppenheimer__scfDiag(
 
 @_func_in_func(sphinx.main.ricQN.bornOppenheimer.scfDiag)
 @units
-def _sphinx__main__ricQN__bornOppenheimer__scfDiag__CCG(
-    dEnergy: Optional[float] = None,
-    maxSteps: Optional[int] = None,
-    printSteps: Optional[int] = None,
-    initialDiag: Optional[bool] = None,
-    finalDiag: Optional[bool] = None,
-    kappa: Optional[float] = None,
-    keepOccFixed: Optional[bool] = None,
-    ekt: u(Optional[float], units="eV") = None,
-    dipoleCorrection: Optional[bool] = None,
-    noRhoStorage: Optional[bool] = None,
-    noWavesStorage: Optional[bool] = None,
+def _sphinx__main__ricQN__bornOppenheimer__scfDiag__xcMesh(
+    eCut: float,
+    mesh: list | None = None,
+    meshAccuracy: float | None = None,
     wrap_string: bool = True,
 ):
     """
-    The CCG group selects and controls the direct minimization algorithm for the solution of the Kohn-Sham DFT equations
+    Mesh for the exchange-correlation potential
 
     Args:
-        dEnergy (float): Use these settings until energy change fall below this threshold. Default: 1e-8. (Optional)
-        maxSteps (int): Max. number of steps to perform. (Optional)
-        printSteps (int): Print convergence status every n steps. Default: 10. (Optional)
-        initialDiag (bool): Perform iterative wave-function optimization based on the initial density. Default: True. (Optional)
-        finalDiag (bool): Perform iterative wave-function optimization based on the final density. (Optional)
-        kappa (float): Perform subspace diagonalization at the end. (optional) Initial mixing between subspace Hamiltonian and wave-function updates. If set to a negative value, the value of κ will be fixed at the absolute value. Otherwise, κ is adapted on the fly. (Optional)
-        keepOccFixed (bool): Do not update the occupation numbers. (Optional)
-        ekt (float): Override electronic temperature setting in the Hamiltonian group. Units: eV. (Optional)
-        dipoleCorrection (bool): Override the dipole correction setting in the Hamiltonian group. (Optional)
-        noRhoStorage (bool): Do not write rho.sxb. (Optional)
-        noWavesStorage (bool): Do not write waves.sxb. (Optional)
+        eCut (float): The energy cutoff for the mesh.
+        mesh (list): The mesh for the exchange-correlation potential. (Optional)
+        meshAccuracy (float): The accuracy of the mesh. (Optional)
         wrap_string (bool): Whether to wrap string values in apostrophes.
     """
     return fill_values(
+        eCut=eCut,
+        mesh=mesh,
+        meshAccuracy=meshAccuracy,
+        wrap_string=wrap_string,
+    )
+
+
+@_func_in_func(sphinx.main.ricQN.bornOppenheimer.scfDiag)
+@units
+def _sphinx__main__ricQN__bornOppenheimer__scfDiag__CCG(
+    dRelEps: float | None = None,
+    maxStepsCCG: int | None = None,
+    dEnergy: float | None = None,
+    xcMesh: dict | None = None,
+    wrap_string: bool = True,
+):
+    """
+    The CCG group (within the scfDiag group) selects conjugate-gradient algorithm for (inner-loop) iterative diagonalization. After all states have been updated, a subspace diagonalization is performed. This algorithm works best for very small systems. For larger systems (> 5 states), the blockCCG is superior.
+
+    Args:
+        dRelEps (float): Stop iterating when the change in eigenvalue falls below this fraction of the change in the first (steepest-descent) step. (Optional)
+        maxStepsCCG (int): Max. number of steps to perform. Default: 5. (Optional)
+        dEnergy (float): Use these settings until energy change fall below this threshold. (Optional)
+        xcMesh (dict): Mesh for the exchange-correlation potential. (Optional)
+        wrap_string (bool): Whether to wrap string values in apostrophes.
+    """
+    return fill_values(
+        dRelEps=dRelEps,
+        maxStepsCCG=maxStepsCCG,
         dEnergy=dEnergy,
-        maxSteps=maxSteps,
-        printSteps=printSteps,
-        initialDiag=initialDiag,
-        finalDiag=finalDiag,
-        kappa=kappa,
-        keepOccFixed=keepOccFixed,
-        ekt=ekt,
-        dipoleCorrection=dipoleCorrection,
-        noRhoStorage=noRhoStorage,
-        noWavesStorage=noWavesStorage,
+        xcMesh=xcMesh,
+        wrap_string=wrap_string,
+    )
+
+
+@_func_in_func(sphinx.main.ricQN.bornOppenheimer.scfDiag.CCG)
+@units
+def _sphinx__main__ricQN__bornOppenheimer__scfDiag__CCG__xcMesh(
+    eCut: float,
+    mesh: list | None = None,
+    meshAccuracy: float | None = None,
+    wrap_string: bool = True,
+):
+    """
+    Mesh for the exchange-correlation potential
+
+    Args:
+        eCut (float): The energy cutoff for the mesh.
+        mesh (list): The mesh for the exchange-correlation potential. (Optional)
+        meshAccuracy (float): The accuracy of the mesh. (Optional)
+        wrap_string (bool): Whether to wrap string values in apostrophes.
+    """
+    return fill_values(
+        eCut=eCut,
+        mesh=mesh,
+        meshAccuracy=meshAccuracy,
         wrap_string=wrap_string,
     )
 
@@ -2053,13 +2374,14 @@ def _sphinx__main__ricQN__bornOppenheimer__scfDiag__CCG(
 @_func_in_func(sphinx.main.ricQN.bornOppenheimer.scfDiag)
 @units
 def _sphinx__main__ricQN__bornOppenheimer__scfDiag__blockCCG(
-    dRelEps: Optional[float] = None,
-    maxStepsCCG: Optional[int] = None,
-    blockSize: Optional[int] = None,
-    nSloppy: Optional[int] = None,
-    dEnergy: Optional[float] = None,
-    verbose: Optional[bool] = None,
-    numericalLimit: Optional[float] = None,
+    dRelEps: float | None = None,
+    maxStepsCCG: int | None = None,
+    blockSize: int | None = None,
+    nSloppy: int | None = None,
+    dEnergy: float | None = None,
+    verbose: bool | None = None,
+    numericalLimit: bool | None = None,
+    xcMesh: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -2072,7 +2394,8 @@ def _sphinx__main__ricQN__bornOppenheimer__scfDiag__blockCCG(
         nSloppy (int): Number of sloppy steps. (Optional)
         dEnergy (float): Use these settings until energy change fall below this threshold. (Optional)
         verbose (bool): Verbose output. (Optional)
-        numericalLimit (float): Stop iterating when approaching the numerical limit. (Optional)
+        numericalLimit (bool): Stop iterating when approaching the numerical limit. (Optional)
+        xcMesh (dict): Mesh for the exchange-correlation potential. (Optional)
         wrap_string (bool): Whether to wrap string values in apostrophes.
     """
     return fill_values(
@@ -2083,6 +2406,32 @@ def _sphinx__main__ricQN__bornOppenheimer__scfDiag__blockCCG(
         dEnergy=dEnergy,
         verbose=verbose,
         numericalLimit=numericalLimit,
+        xcMesh=xcMesh,
+        wrap_string=wrap_string,
+    )
+
+
+@_func_in_func(sphinx.main.ricQN.bornOppenheimer.scfDiag.blockCCG)
+@units
+def _sphinx__main__ricQN__bornOppenheimer__scfDiag__blockCCG__xcMesh(
+    eCut: float,
+    mesh: list | None = None,
+    meshAccuracy: float | None = None,
+    wrap_string: bool = True,
+):
+    """
+    Mesh for the exchange-correlation potential
+
+    Args:
+        eCut (float): The energy cutoff for the mesh.
+        mesh (list): The mesh for the exchange-correlation potential. (Optional)
+        meshAccuracy (float): The accuracy of the mesh. (Optional)
+        wrap_string (bool): Whether to wrap string values in apostrophes.
+    """
+    return fill_values(
+        eCut=eCut,
+        mesh=mesh,
+        meshAccuracy=meshAccuracy,
         wrap_string=wrap_string,
     )
 
@@ -2091,9 +2440,9 @@ def _sphinx__main__ricQN__bornOppenheimer__scfDiag__blockCCG(
 @units
 def _sphinx__main__ricQN__bornOppenheimer__scfDiag__preconditioner(
     type_: str,
-    scaling: Optional[float] = None,
-    spinScaling: Optional[float] = None,
-    dielecConstant: Optional[float] = None,
+    scaling: float | None = None,
+    spinScaling: float | None = None,
+    dielecConstant: float | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -2118,13 +2467,13 @@ def _sphinx__main__ricQN__bornOppenheimer__scfDiag__preconditioner(
 @_func_in_func(sphinx.main)
 @units
 def _sphinx__main__ric(
-    maxDist: u(Optional[float], units="bohr") = None,
-    typifyThreshold: Optional[float] = None,
-    rmsThreshold: Optional[float] = None,
-    planeCutLimit: Optional[float] = None,
-    withAngles: Optional[bool] = None,
-    bvkAtoms: Optional[str] = None,
-    bornOppenheimer: Optional[dict] = None,
+    maxDist: Annotated[float | None, {"units": "bohr"}] = None,
+    typifyThreshold: float | None = None,
+    rmsThreshold: float | None = None,
+    planeCutLimit: float | None = None,
+    withAngles: bool | None = None,
+    bvkAtoms: str | None = None,
+    bornOppenheimer: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -2155,7 +2504,7 @@ def _sphinx__main__ric(
 @_func_in_func(sphinx.main.ric)
 @units
 def _sphinx__main__ric__bornOppenheimer(
-    scfDiag: Optional[dict] = None,
+    scfDiag: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -2174,26 +2523,27 @@ def _sphinx__main__ric__bornOppenheimer(
 @_func_in_func(sphinx.main.ric.bornOppenheimer)
 @units
 def _sphinx__main__ric__bornOppenheimer__scfDiag(
-    dEnergy: u(Optional[float], units="hartree") = None,
-    maxSteps: Optional[int] = None,
-    maxResidue: Optional[float] = None,
-    printSteps: Optional[int] = None,
-    mixingMethod: Optional[str] = None,
-    nPulaySteps: Optional[int] = None,
-    rhoMixing: Optional[float] = None,
-    spinMixing: Optional[float] = None,
-    keepRhoFixed: Optional[bool] = None,
-    keepOccFixed: Optional[bool] = None,
-    keepSpinFixed: Optional[bool] = None,
-    spinMoment: Optional[float] = None,
-    ekt: u(Optional[float], units="eV") = None,
-    dipoleCorrection: Optional[bool] = None,
-    dSpinMoment: Optional[float] = None,
-    noRhoStorage: Optional[bool] = None,
-    noWavesStorage: Optional[bool] = None,
-    CCG: Optional[dict] = None,
-    blockCCG: Optional[dict] = None,
-    preconditioner: Optional[dict] = None,
+    dEnergy: Annotated[float | None, {"units": "hartree"}] = None,
+    maxSteps: int | None = None,
+    maxResidue: float | None = None,
+    printSteps: int | None = None,
+    mixingMethod: str | None = None,
+    nPulaySteps: int | None = None,
+    rhoMixing: float | None = None,
+    spinMixing: float | None = None,
+    keepRhoFixed: bool | None = None,
+    keepOccFixed: bool | None = None,
+    keepSpinFixed: bool | None = None,
+    spinMoment: float | None = None,
+    ekt: Annotated[float | None, {"units": "eV"}] = None,
+    dipoleCorrection: bool | None = None,
+    dSpinMoment: float | None = None,
+    noRhoStorage: bool | None = None,
+    noWavesStorage: bool | None = None,
+    xcMesh: dict | None = None,
+    CCG: dict | None = None,
+    blockCCG: dict | None = None,
+    preconditioner: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -2217,7 +2567,8 @@ def _sphinx__main__ric__bornOppenheimer__scfDiag(
         dSpinMoment (float): accuracy of iterative enforcement of spin constraints. Default: 1e-8. (Optional)
         noRhoStorage (bool): Do not write rho.sxb. (Optional)
         noWavesStorage (bool): Do not write waves.sxb. (Optional)
-        CCG (dict): The CCG group selects and controls the direct minimization algorithm for the solution of the Kohn-Sham DFT equations. (Optional)
+        xcMesh (dict): Mesh for the exchange-correlation potential. (Optional)
+        CCG (dict): The CCG group (within the scfDiag group) selects conjugate-gradient algorithm for (inner-loop) iterative diagonalization. After all states have been updated, a subspace diagonalization is performed. This algorithm works best for very small systems. For larger systems (> 5 states), the blockCCG is superior. (Optional)
         blockCCG (dict): The blockCCG group (within the scfDiag group) selects the block-conjugate-gradient algorithm for (inner-loop) iterative diagonalization. After all states have been updated, a subspace diagonalization is performed. This algorithm works best for larger systems (> 5 states). (Optional)
         preconditioner (dict): The preconditioner group defines the density preconditioner, i.e., a transformation of the observed (or predicted) difference between the input and output density to the applied changes to the input density. An ideal preconditioner models the screening behavior of the system and is able to include the expected screening response into the suggested density change. Selecting an appropriate preconditioner, that rejects the screening properties of the system at hand, is a key to an efficient (i.e. fast) convergence. The preconditioner does not affect the converged result. (Optional)
         wrap_string (bool): Whether to wrap string values in apostrophes.
@@ -2240,6 +2591,7 @@ def _sphinx__main__ric__bornOppenheimer__scfDiag(
         dSpinMoment=dSpinMoment,
         noRhoStorage=noRhoStorage,
         noWavesStorage=noWavesStorage,
+        xcMesh=xcMesh,
         CCG=CCG,
         blockCCG=blockCCG,
         preconditioner=preconditioner,
@@ -2249,49 +2601,78 @@ def _sphinx__main__ric__bornOppenheimer__scfDiag(
 
 @_func_in_func(sphinx.main.ric.bornOppenheimer.scfDiag)
 @units
-def _sphinx__main__ric__bornOppenheimer__scfDiag__CCG(
-    dEnergy: Optional[float] = None,
-    maxSteps: Optional[int] = None,
-    printSteps: Optional[int] = None,
-    initialDiag: Optional[bool] = None,
-    finalDiag: Optional[bool] = None,
-    kappa: Optional[float] = None,
-    keepOccFixed: Optional[bool] = None,
-    ekt: u(Optional[float], units="eV") = None,
-    dipoleCorrection: Optional[bool] = None,
-    noRhoStorage: Optional[bool] = None,
-    noWavesStorage: Optional[bool] = None,
+def _sphinx__main__ric__bornOppenheimer__scfDiag__xcMesh(
+    eCut: float,
+    mesh: list | None = None,
+    meshAccuracy: float | None = None,
     wrap_string: bool = True,
 ):
     """
-    The CCG group selects and controls the direct minimization algorithm for the solution of the Kohn-Sham DFT equations
+    Mesh for the exchange-correlation potential
 
     Args:
-        dEnergy (float): Use these settings until energy change fall below this threshold. Default: 1e-8. (Optional)
-        maxSteps (int): Max. number of steps to perform. (Optional)
-        printSteps (int): Print convergence status every n steps. Default: 10. (Optional)
-        initialDiag (bool): Perform iterative wave-function optimization based on the initial density. Default: True. (Optional)
-        finalDiag (bool): Perform iterative wave-function optimization based on the final density. (Optional)
-        kappa (float): Perform subspace diagonalization at the end. (optional) Initial mixing between subspace Hamiltonian and wave-function updates. If set to a negative value, the value of κ will be fixed at the absolute value. Otherwise, κ is adapted on the fly. (Optional)
-        keepOccFixed (bool): Do not update the occupation numbers. (Optional)
-        ekt (float): Override electronic temperature setting in the Hamiltonian group. Units: eV. (Optional)
-        dipoleCorrection (bool): Override the dipole correction setting in the Hamiltonian group. (Optional)
-        noRhoStorage (bool): Do not write rho.sxb. (Optional)
-        noWavesStorage (bool): Do not write waves.sxb. (Optional)
+        eCut (float): The energy cutoff for the mesh.
+        mesh (list): The mesh for the exchange-correlation potential. (Optional)
+        meshAccuracy (float): The accuracy of the mesh. (Optional)
         wrap_string (bool): Whether to wrap string values in apostrophes.
     """
     return fill_values(
+        eCut=eCut,
+        mesh=mesh,
+        meshAccuracy=meshAccuracy,
+        wrap_string=wrap_string,
+    )
+
+
+@_func_in_func(sphinx.main.ric.bornOppenheimer.scfDiag)
+@units
+def _sphinx__main__ric__bornOppenheimer__scfDiag__CCG(
+    dRelEps: float | None = None,
+    maxStepsCCG: int | None = None,
+    dEnergy: float | None = None,
+    xcMesh: dict | None = None,
+    wrap_string: bool = True,
+):
+    """
+    The CCG group (within the scfDiag group) selects conjugate-gradient algorithm for (inner-loop) iterative diagonalization. After all states have been updated, a subspace diagonalization is performed. This algorithm works best for very small systems. For larger systems (> 5 states), the blockCCG is superior.
+
+    Args:
+        dRelEps (float): Stop iterating when the change in eigenvalue falls below this fraction of the change in the first (steepest-descent) step. (Optional)
+        maxStepsCCG (int): Max. number of steps to perform. Default: 5. (Optional)
+        dEnergy (float): Use these settings until energy change fall below this threshold. (Optional)
+        xcMesh (dict): Mesh for the exchange-correlation potential. (Optional)
+        wrap_string (bool): Whether to wrap string values in apostrophes.
+    """
+    return fill_values(
+        dRelEps=dRelEps,
+        maxStepsCCG=maxStepsCCG,
         dEnergy=dEnergy,
-        maxSteps=maxSteps,
-        printSteps=printSteps,
-        initialDiag=initialDiag,
-        finalDiag=finalDiag,
-        kappa=kappa,
-        keepOccFixed=keepOccFixed,
-        ekt=ekt,
-        dipoleCorrection=dipoleCorrection,
-        noRhoStorage=noRhoStorage,
-        noWavesStorage=noWavesStorage,
+        xcMesh=xcMesh,
+        wrap_string=wrap_string,
+    )
+
+
+@_func_in_func(sphinx.main.ric.bornOppenheimer.scfDiag.CCG)
+@units
+def _sphinx__main__ric__bornOppenheimer__scfDiag__CCG__xcMesh(
+    eCut: float,
+    mesh: list | None = None,
+    meshAccuracy: float | None = None,
+    wrap_string: bool = True,
+):
+    """
+    Mesh for the exchange-correlation potential
+
+    Args:
+        eCut (float): The energy cutoff for the mesh.
+        mesh (list): The mesh for the exchange-correlation potential. (Optional)
+        meshAccuracy (float): The accuracy of the mesh. (Optional)
+        wrap_string (bool): Whether to wrap string values in apostrophes.
+    """
+    return fill_values(
+        eCut=eCut,
+        mesh=mesh,
+        meshAccuracy=meshAccuracy,
         wrap_string=wrap_string,
     )
 
@@ -2299,13 +2680,14 @@ def _sphinx__main__ric__bornOppenheimer__scfDiag__CCG(
 @_func_in_func(sphinx.main.ric.bornOppenheimer.scfDiag)
 @units
 def _sphinx__main__ric__bornOppenheimer__scfDiag__blockCCG(
-    dRelEps: Optional[float] = None,
-    maxStepsCCG: Optional[int] = None,
-    blockSize: Optional[int] = None,
-    nSloppy: Optional[int] = None,
-    dEnergy: Optional[float] = None,
-    verbose: Optional[bool] = None,
-    numericalLimit: Optional[float] = None,
+    dRelEps: float | None = None,
+    maxStepsCCG: int | None = None,
+    blockSize: int | None = None,
+    nSloppy: int | None = None,
+    dEnergy: float | None = None,
+    verbose: bool | None = None,
+    numericalLimit: bool | None = None,
+    xcMesh: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -2318,7 +2700,8 @@ def _sphinx__main__ric__bornOppenheimer__scfDiag__blockCCG(
         nSloppy (int): Number of sloppy steps. (Optional)
         dEnergy (float): Use these settings until energy change fall below this threshold. (Optional)
         verbose (bool): Verbose output. (Optional)
-        numericalLimit (float): Stop iterating when approaching the numerical limit. (Optional)
+        numericalLimit (bool): Stop iterating when approaching the numerical limit. (Optional)
+        xcMesh (dict): Mesh for the exchange-correlation potential. (Optional)
         wrap_string (bool): Whether to wrap string values in apostrophes.
     """
     return fill_values(
@@ -2329,6 +2712,32 @@ def _sphinx__main__ric__bornOppenheimer__scfDiag__blockCCG(
         dEnergy=dEnergy,
         verbose=verbose,
         numericalLimit=numericalLimit,
+        xcMesh=xcMesh,
+        wrap_string=wrap_string,
+    )
+
+
+@_func_in_func(sphinx.main.ric.bornOppenheimer.scfDiag.blockCCG)
+@units
+def _sphinx__main__ric__bornOppenheimer__scfDiag__blockCCG__xcMesh(
+    eCut: float,
+    mesh: list | None = None,
+    meshAccuracy: float | None = None,
+    wrap_string: bool = True,
+):
+    """
+    Mesh for the exchange-correlation potential
+
+    Args:
+        eCut (float): The energy cutoff for the mesh.
+        mesh (list): The mesh for the exchange-correlation potential. (Optional)
+        meshAccuracy (float): The accuracy of the mesh. (Optional)
+        wrap_string (bool): Whether to wrap string values in apostrophes.
+    """
+    return fill_values(
+        eCut=eCut,
+        mesh=mesh,
+        meshAccuracy=meshAccuracy,
         wrap_string=wrap_string,
     )
 
@@ -2337,9 +2746,9 @@ def _sphinx__main__ric__bornOppenheimer__scfDiag__blockCCG(
 @units
 def _sphinx__main__ric__bornOppenheimer__scfDiag__preconditioner(
     type_: str,
-    scaling: Optional[float] = None,
-    spinScaling: Optional[float] = None,
-    dielecConstant: Optional[float] = None,
+    scaling: float | None = None,
+    spinScaling: float | None = None,
+    dielecConstant: float | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -2364,18 +2773,19 @@ def _sphinx__main__ric__bornOppenheimer__scfDiag__preconditioner(
 @_func_in_func(sphinx.main)
 @units
 def _sphinx__main__ricTS(
-    maxSteps: Optional[int] = None,
-    dX: Optional[float] = None,
-    dF: Optional[float] = None,
-    dEnergy: Optional[float] = None,
-    nProjectors: Optional[int] = None,
-    maxStepLength: Optional[float] = None,
-    transCurvature: Optional[float] = None,
-    anyStationaryPoint: Optional[bool] = None,
-    maxDirRot: Optional[float] = None,
-    scheme: Optional[int] = None,
-    driftFilter: Optional[bool] = None,
-    bornOppenheimer: Optional[dict] = None,
+    maxSteps: int | None = None,
+    dX: float | None = None,
+    dF: float | None = None,
+    dEnergy: float | None = None,
+    nProjectors: int | None = None,
+    maxStepLength: float | None = None,
+    transCurvature: float | None = None,
+    anyStationaryPoint: bool | None = None,
+    maxDirRot: float | None = None,
+    scheme: int | None = None,
+    driftFilter: bool | None = None,
+    bornOppenheimer: dict | None = None,
+    transPath: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -2394,6 +2804,7 @@ def _sphinx__main__ricTS(
         scheme (int): Hesse update scheme (0=Murtagh-Sargent, 1=Powell symmetric Broyden, 2=Borrell, 3=Farkas-Schlegel, see [11], Eqs. 6-10). Default: 1. (Optional)
         driftFilter (bool): Drift filter. (Optional)
         bornOppenheimer (dict): The bornOppenheimer group defines the electronic loop within a geometry optimization. It contains one or more of the electronic loop groups. If more than one minimizer is used, the complete electronic loop sequence is executed at each ionic step. (Optional)
+        transPath (dict): The transPath group defines initial guess for the atomic displacement pattern along the negative curvature (transition direction). Either atomId or atomIds must be set. dir contains the x, y, z displacements for each atom (3 values for atomId or 3 values for each index in atomIds). (Optional)
         wrap_string (bool): Whether to wrap string values in apostrophes.
     """
     return fill_values(
@@ -2409,6 +2820,7 @@ def _sphinx__main__ricTS(
         scheme=scheme,
         driftFilter=driftFilter,
         bornOppenheimer=bornOppenheimer,
+        transPath=transPath,
         wrap_string=wrap_string,
     )
 
@@ -2416,7 +2828,7 @@ def _sphinx__main__ricTS(
 @_func_in_func(sphinx.main.ricTS)
 @units
 def _sphinx__main__ricTS__bornOppenheimer(
-    scfDiag: Optional[dict] = None,
+    scfDiag: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -2435,26 +2847,27 @@ def _sphinx__main__ricTS__bornOppenheimer(
 @_func_in_func(sphinx.main.ricTS.bornOppenheimer)
 @units
 def _sphinx__main__ricTS__bornOppenheimer__scfDiag(
-    dEnergy: u(Optional[float], units="hartree") = None,
-    maxSteps: Optional[int] = None,
-    maxResidue: Optional[float] = None,
-    printSteps: Optional[int] = None,
-    mixingMethod: Optional[str] = None,
-    nPulaySteps: Optional[int] = None,
-    rhoMixing: Optional[float] = None,
-    spinMixing: Optional[float] = None,
-    keepRhoFixed: Optional[bool] = None,
-    keepOccFixed: Optional[bool] = None,
-    keepSpinFixed: Optional[bool] = None,
-    spinMoment: Optional[float] = None,
-    ekt: u(Optional[float], units="eV") = None,
-    dipoleCorrection: Optional[bool] = None,
-    dSpinMoment: Optional[float] = None,
-    noRhoStorage: Optional[bool] = None,
-    noWavesStorage: Optional[bool] = None,
-    CCG: Optional[dict] = None,
-    blockCCG: Optional[dict] = None,
-    preconditioner: Optional[dict] = None,
+    dEnergy: Annotated[float | None, {"units": "hartree"}] = None,
+    maxSteps: int | None = None,
+    maxResidue: float | None = None,
+    printSteps: int | None = None,
+    mixingMethod: str | None = None,
+    nPulaySteps: int | None = None,
+    rhoMixing: float | None = None,
+    spinMixing: float | None = None,
+    keepRhoFixed: bool | None = None,
+    keepOccFixed: bool | None = None,
+    keepSpinFixed: bool | None = None,
+    spinMoment: float | None = None,
+    ekt: Annotated[float | None, {"units": "eV"}] = None,
+    dipoleCorrection: bool | None = None,
+    dSpinMoment: float | None = None,
+    noRhoStorage: bool | None = None,
+    noWavesStorage: bool | None = None,
+    xcMesh: dict | None = None,
+    CCG: dict | None = None,
+    blockCCG: dict | None = None,
+    preconditioner: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -2478,7 +2891,8 @@ def _sphinx__main__ricTS__bornOppenheimer__scfDiag(
         dSpinMoment (float): accuracy of iterative enforcement of spin constraints. Default: 1e-8. (Optional)
         noRhoStorage (bool): Do not write rho.sxb. (Optional)
         noWavesStorage (bool): Do not write waves.sxb. (Optional)
-        CCG (dict): The CCG group selects and controls the direct minimization algorithm for the solution of the Kohn-Sham DFT equations. (Optional)
+        xcMesh (dict): Mesh for the exchange-correlation potential. (Optional)
+        CCG (dict): The CCG group (within the scfDiag group) selects conjugate-gradient algorithm for (inner-loop) iterative diagonalization. After all states have been updated, a subspace diagonalization is performed. This algorithm works best for very small systems. For larger systems (> 5 states), the blockCCG is superior. (Optional)
         blockCCG (dict): The blockCCG group (within the scfDiag group) selects the block-conjugate-gradient algorithm for (inner-loop) iterative diagonalization. After all states have been updated, a subspace diagonalization is performed. This algorithm works best for larger systems (> 5 states). (Optional)
         preconditioner (dict): The preconditioner group defines the density preconditioner, i.e., a transformation of the observed (or predicted) difference between the input and output density to the applied changes to the input density. An ideal preconditioner models the screening behavior of the system and is able to include the expected screening response into the suggested density change. Selecting an appropriate preconditioner, that rejects the screening properties of the system at hand, is a key to an efficient (i.e. fast) convergence. The preconditioner does not affect the converged result. (Optional)
         wrap_string (bool): Whether to wrap string values in apostrophes.
@@ -2501,6 +2915,7 @@ def _sphinx__main__ricTS__bornOppenheimer__scfDiag(
         dSpinMoment=dSpinMoment,
         noRhoStorage=noRhoStorage,
         noWavesStorage=noWavesStorage,
+        xcMesh=xcMesh,
         CCG=CCG,
         blockCCG=blockCCG,
         preconditioner=preconditioner,
@@ -2510,49 +2925,78 @@ def _sphinx__main__ricTS__bornOppenheimer__scfDiag(
 
 @_func_in_func(sphinx.main.ricTS.bornOppenheimer.scfDiag)
 @units
-def _sphinx__main__ricTS__bornOppenheimer__scfDiag__CCG(
-    dEnergy: Optional[float] = None,
-    maxSteps: Optional[int] = None,
-    printSteps: Optional[int] = None,
-    initialDiag: Optional[bool] = None,
-    finalDiag: Optional[bool] = None,
-    kappa: Optional[float] = None,
-    keepOccFixed: Optional[bool] = None,
-    ekt: u(Optional[float], units="eV") = None,
-    dipoleCorrection: Optional[bool] = None,
-    noRhoStorage: Optional[bool] = None,
-    noWavesStorage: Optional[bool] = None,
+def _sphinx__main__ricTS__bornOppenheimer__scfDiag__xcMesh(
+    eCut: float,
+    mesh: list | None = None,
+    meshAccuracy: float | None = None,
     wrap_string: bool = True,
 ):
     """
-    The CCG group selects and controls the direct minimization algorithm for the solution of the Kohn-Sham DFT equations
+    Mesh for the exchange-correlation potential
 
     Args:
-        dEnergy (float): Use these settings until energy change fall below this threshold. Default: 1e-8. (Optional)
-        maxSteps (int): Max. number of steps to perform. (Optional)
-        printSteps (int): Print convergence status every n steps. Default: 10. (Optional)
-        initialDiag (bool): Perform iterative wave-function optimization based on the initial density. Default: True. (Optional)
-        finalDiag (bool): Perform iterative wave-function optimization based on the final density. (Optional)
-        kappa (float): Perform subspace diagonalization at the end. (optional) Initial mixing between subspace Hamiltonian and wave-function updates. If set to a negative value, the value of κ will be fixed at the absolute value. Otherwise, κ is adapted on the fly. (Optional)
-        keepOccFixed (bool): Do not update the occupation numbers. (Optional)
-        ekt (float): Override electronic temperature setting in the Hamiltonian group. Units: eV. (Optional)
-        dipoleCorrection (bool): Override the dipole correction setting in the Hamiltonian group. (Optional)
-        noRhoStorage (bool): Do not write rho.sxb. (Optional)
-        noWavesStorage (bool): Do not write waves.sxb. (Optional)
+        eCut (float): The energy cutoff for the mesh.
+        mesh (list): The mesh for the exchange-correlation potential. (Optional)
+        meshAccuracy (float): The accuracy of the mesh. (Optional)
         wrap_string (bool): Whether to wrap string values in apostrophes.
     """
     return fill_values(
+        eCut=eCut,
+        mesh=mesh,
+        meshAccuracy=meshAccuracy,
+        wrap_string=wrap_string,
+    )
+
+
+@_func_in_func(sphinx.main.ricTS.bornOppenheimer.scfDiag)
+@units
+def _sphinx__main__ricTS__bornOppenheimer__scfDiag__CCG(
+    dRelEps: float | None = None,
+    maxStepsCCG: int | None = None,
+    dEnergy: float | None = None,
+    xcMesh: dict | None = None,
+    wrap_string: bool = True,
+):
+    """
+    The CCG group (within the scfDiag group) selects conjugate-gradient algorithm for (inner-loop) iterative diagonalization. After all states have been updated, a subspace diagonalization is performed. This algorithm works best for very small systems. For larger systems (> 5 states), the blockCCG is superior.
+
+    Args:
+        dRelEps (float): Stop iterating when the change in eigenvalue falls below this fraction of the change in the first (steepest-descent) step. (Optional)
+        maxStepsCCG (int): Max. number of steps to perform. Default: 5. (Optional)
+        dEnergy (float): Use these settings until energy change fall below this threshold. (Optional)
+        xcMesh (dict): Mesh for the exchange-correlation potential. (Optional)
+        wrap_string (bool): Whether to wrap string values in apostrophes.
+    """
+    return fill_values(
+        dRelEps=dRelEps,
+        maxStepsCCG=maxStepsCCG,
         dEnergy=dEnergy,
-        maxSteps=maxSteps,
-        printSteps=printSteps,
-        initialDiag=initialDiag,
-        finalDiag=finalDiag,
-        kappa=kappa,
-        keepOccFixed=keepOccFixed,
-        ekt=ekt,
-        dipoleCorrection=dipoleCorrection,
-        noRhoStorage=noRhoStorage,
-        noWavesStorage=noWavesStorage,
+        xcMesh=xcMesh,
+        wrap_string=wrap_string,
+    )
+
+
+@_func_in_func(sphinx.main.ricTS.bornOppenheimer.scfDiag.CCG)
+@units
+def _sphinx__main__ricTS__bornOppenheimer__scfDiag__CCG__xcMesh(
+    eCut: float,
+    mesh: list | None = None,
+    meshAccuracy: float | None = None,
+    wrap_string: bool = True,
+):
+    """
+    Mesh for the exchange-correlation potential
+
+    Args:
+        eCut (float): The energy cutoff for the mesh.
+        mesh (list): The mesh for the exchange-correlation potential. (Optional)
+        meshAccuracy (float): The accuracy of the mesh. (Optional)
+        wrap_string (bool): Whether to wrap string values in apostrophes.
+    """
+    return fill_values(
+        eCut=eCut,
+        mesh=mesh,
+        meshAccuracy=meshAccuracy,
         wrap_string=wrap_string,
     )
 
@@ -2560,13 +3004,14 @@ def _sphinx__main__ricTS__bornOppenheimer__scfDiag__CCG(
 @_func_in_func(sphinx.main.ricTS.bornOppenheimer.scfDiag)
 @units
 def _sphinx__main__ricTS__bornOppenheimer__scfDiag__blockCCG(
-    dRelEps: Optional[float] = None,
-    maxStepsCCG: Optional[int] = None,
-    blockSize: Optional[int] = None,
-    nSloppy: Optional[int] = None,
-    dEnergy: Optional[float] = None,
-    verbose: Optional[bool] = None,
-    numericalLimit: Optional[float] = None,
+    dRelEps: float | None = None,
+    maxStepsCCG: int | None = None,
+    blockSize: int | None = None,
+    nSloppy: int | None = None,
+    dEnergy: float | None = None,
+    verbose: bool | None = None,
+    numericalLimit: bool | None = None,
+    xcMesh: dict | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -2579,7 +3024,8 @@ def _sphinx__main__ricTS__bornOppenheimer__scfDiag__blockCCG(
         nSloppy (int): Number of sloppy steps. (Optional)
         dEnergy (float): Use these settings until energy change fall below this threshold. (Optional)
         verbose (bool): Verbose output. (Optional)
-        numericalLimit (float): Stop iterating when approaching the numerical limit. (Optional)
+        numericalLimit (bool): Stop iterating when approaching the numerical limit. (Optional)
+        xcMesh (dict): Mesh for the exchange-correlation potential. (Optional)
         wrap_string (bool): Whether to wrap string values in apostrophes.
     """
     return fill_values(
@@ -2590,6 +3036,32 @@ def _sphinx__main__ricTS__bornOppenheimer__scfDiag__blockCCG(
         dEnergy=dEnergy,
         verbose=verbose,
         numericalLimit=numericalLimit,
+        xcMesh=xcMesh,
+        wrap_string=wrap_string,
+    )
+
+
+@_func_in_func(sphinx.main.ricTS.bornOppenheimer.scfDiag.blockCCG)
+@units
+def _sphinx__main__ricTS__bornOppenheimer__scfDiag__blockCCG__xcMesh(
+    eCut: float,
+    mesh: list | None = None,
+    meshAccuracy: float | None = None,
+    wrap_string: bool = True,
+):
+    """
+    Mesh for the exchange-correlation potential
+
+    Args:
+        eCut (float): The energy cutoff for the mesh.
+        mesh (list): The mesh for the exchange-correlation potential. (Optional)
+        meshAccuracy (float): The accuracy of the mesh. (Optional)
+        wrap_string (bool): Whether to wrap string values in apostrophes.
+    """
+    return fill_values(
+        eCut=eCut,
+        mesh=mesh,
+        meshAccuracy=meshAccuracy,
         wrap_string=wrap_string,
     )
 
@@ -2598,9 +3070,9 @@ def _sphinx__main__ricTS__bornOppenheimer__scfDiag__blockCCG(
 @units
 def _sphinx__main__ricTS__bornOppenheimer__scfDiag__preconditioner(
     type_: str,
-    scaling: Optional[float] = None,
-    spinScaling: Optional[float] = None,
-    dielecConstant: Optional[float] = None,
+    scaling: float | None = None,
+    spinScaling: float | None = None,
+    dielecConstant: float | None = None,
     wrap_string: bool = True,
 ):
     """
@@ -2618,6 +3090,31 @@ def _sphinx__main__ricTS__bornOppenheimer__scfDiag__preconditioner(
         scaling=scaling,
         spinScaling=spinScaling,
         dielecConstant=dielecConstant,
+        wrap_string=wrap_string,
+    )
+
+
+@_func_in_func(sphinx.main.ricTS)
+@units
+def _sphinx__main__ricTS__transPath(
+    dir_: list,
+    atomId: int | None = None,
+    atomIds: list | None = None,
+    wrap_string: bool = True,
+):
+    """
+    The transPath group defines initial guess for the atomic displacement pattern along the negative curvature (transition direction). Either atomId or atomIds must be set. dir contains the x, y, z displacements for each atom (3 values for atomId or 3 values for each index in atomIds).
+
+    Args:
+        dir_ (list): List of x,y,z displacements for each atom (3 values for atomId or 3 values for each index in atomIds).
+        atomId (int): Atom id (starting from 1) for which to set the transition direction. (Optional)
+        atomIds (list): List of atom ids (starting from 1) for which to set the transition direction. (Optional)
+        wrap_string (bool): Whether to wrap string values in apostrophes.
+    """
+    return fill_values(
+        dir_=dir_,
+        atomId=atomId,
+        atomIds=atomIds,
         wrap_string=wrap_string,
     )
 
