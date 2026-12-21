@@ -135,6 +135,15 @@ class SphinxDft(FileIOCalculator):
         super().__init__(*args, **kwargs, potentials=potentials, profile=profile)
         self.fileio_rules = FileIORules(stdout_name="sphinx.log")
 
+    def set(self, **kwargs):
+        unknown = set(kwargs) - set(self.default_parameters) - {"parameters"}
+        if unknown:
+            raise TypeError(
+                f"Unknown SphinxDft parameters {sorted(unknown)}; "
+                f"known: {sorted(self.default_parameters)}"
+            )
+        return super().set(**kwargs)
+
     def write_input(self, atoms, properties=None, system_changes=None):
         super().write_input(atoms, properties, system_changes)
         if not atoms.pbc.all():

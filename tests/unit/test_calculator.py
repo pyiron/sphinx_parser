@@ -259,6 +259,15 @@ class TestCalculator(unittest.TestCase):
                     calc.write_input(make_atoms())
                 self.assertFalse((self.tmp_path / "input.sx").exists())
 
+    def test_reject_unknown_parameters(self):
+        with self.assertRaisesRegex(TypeError, "bogus"):
+            SphinxDft(bogus=1)
+        calc = SphinxDft()
+        with self.assertRaisesRegex(TypeError, "ecut"):
+            calc.set(ecut=30)
+        calc.set(eCut=30)
+        self.assertEqual(calc.parameters.eCut, 30)
+
     def test_reject_nonperiodic_atoms(self):
         atoms = make_atoms()
         atoms.pbc = [True, True, False]
