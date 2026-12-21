@@ -40,9 +40,10 @@ class SphinxDft(FileIOCalculator):
             :func:`sphinx_parser.jobs.set_base_parameters`. ``eCut`` is in
             Rydberg and ``ekt`` is in eV.
         input_overrides (dict | None): Replacement top-level Sphinx input groups,
-            except ``structure`` and ``pawPot``. Geometry optimization commands
-            in ``main`` are not supported. The calculator adds
-            ``main.evalForces`` if absent.
+            except ``structure`` and ``pawPot``. The calculator adds
+            ``main.evalForces`` if absent. If ``main`` runs a SPHInX geometry
+            optimization, the results are those of the last ionic step and the
+            ASE atoms keep their input positions.
         *args, **kwargs: Forwarded to :class:`ase.calculators.calculator.FileIOCalculator`.
 
     Example::
@@ -89,11 +90,6 @@ class SphinxDft(FileIOCalculator):
             if any(key.split("___")[0] in ("structure", "pawPot") for key in overrides):
                 raise ValueError("Use ASE atoms and potentials to define species")
             input_sx.update(deepcopy(overrides))
-        if any(
-            key.split("___")[0] in ("QN", "linQN", "ricQN", "ricTS")
-            for key in input_sx["main"]
-        ):
-            raise ValueError("Use an ASE optimizer for geometry optimization")
         input_sx["main"]["evalForces"] = input_sx["main"].pop(
             "evalForces", sphinx.main.evalForces(file="forces.sx")
         )

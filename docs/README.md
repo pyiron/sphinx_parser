@@ -29,7 +29,8 @@ atoms.calc.set(eCut=35)                # invalidates cached results
 
 `xc`, `maxSteps`, `ekt` (eV), and `k_point_coords` can also be set. For more
 control, `input_overrides` replaces top-level Sphinx groups, except `structure`
-and `pawPot`; use ASE optimizers instead of SPHInX geometry optimization.
+and `pawPot`. If `main` runs a SPHInX geometry optimization, the results are
+those of the last ionic step; the ASE atoms keep their input positions.
 SPHInX requires periodic boundary conditions in all directions. Without explicit
 potentials, the calculator uses the JTH potentials under `$CONDA_PREFIX`.
 Both ASE `energy` and `free_energy` report the SPHInX electronic free energy;

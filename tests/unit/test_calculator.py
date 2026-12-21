@@ -136,7 +136,7 @@ class TestCalculator(unittest.TestCase):
         np.testing.assert_array_equal(parser.get_forces()[-1, 0], [4, 5, 6])
 
     def test_reject_overrides_that_change_atoms(self):
-        for overrides in [{"structure": {}}, {"pawPot": {}}, {"main": {"linQN": {}}}]:
+        for overrides in [{"structure": {}}, {"pawPot": {}}]:
             with self.subTest(overrides=overrides):
                 calc = SphinxDft(
                     directory=self.tmp_path,
@@ -153,6 +153,17 @@ class TestCalculator(unittest.TestCase):
         self.assertIs(SphinxDft(profile=profile).profile, profile)
         with self.assertRaises(ValueError):
             SphinxDft(command="sphinx", profile=profile)
+
+    def test_allow_sphinx_geometry_optimization(self):
+        calc = SphinxDft(
+            directory=self.tmp_path,
+            potentials=POTENTIALS,
+            input_overrides={"main": {"linQN": {"maxSteps": 5}}},
+        )
+        calc.write_input(make_atoms())
+        text = (self.tmp_path / "input.sx").read_text()
+        self.assertIn("linQN", text)
+        self.assertLess(text.index("linQN"), text.index("evalForces"))
 
     def test_reject_nonperiodic_atoms(self):
         atoms = make_atoms()
