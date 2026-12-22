@@ -112,7 +112,7 @@ class TestPotential(unittest.TestCase):
         )
         self.assertEqual(result["Fe"]["potType"], "AtomPAW")
         self.assertEqual(
-            result["Ag"], {"potential": "/pots/Ag_POTCAR", "potType": "VASP"}
+            result["Ag"], {"potential": str(Path("/pots/Ag_POTCAR")), "potType": "VASP"}
         )
 
     def test_no_conda_prefix(self):

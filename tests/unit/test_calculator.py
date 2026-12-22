@@ -3,6 +3,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 from ase import Atoms
@@ -284,6 +285,17 @@ class TestCalculator(unittest.TestCase):
             CalculatorEnvironmentError, "no-such-sphinx-binary"
         ):
             atoms.get_potential_energy()
+
+    def test_missing_executable_without_filename(self):
+        calc = SphinxDft(profile=StandardProfile(command="no-such-sphinx-binary -v"))
+        with mock.patch(
+            "ase.calculators.calculator.FileIOCalculator.execute",
+            side_effect=FileNotFoundError(2, "The system cannot find the file specified"),
+        ):
+            with self.assertRaisesRegex(
+                CalculatorEnvironmentError, "no-such-sphinx-binary"
+            ):
+                calc.execute()
 
     def test_reject_nonperiodic_atoms(self):
         atoms = make_atoms()

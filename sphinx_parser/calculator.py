@@ -142,8 +142,9 @@ class SphinxDft(FileIOCalculator):
         try:
             super().execute()
         except FileNotFoundError as exc:
+            executable = exc.filename or getattr(self.profile, "command", None)
             raise CalculatorEnvironmentError(
-                f"SPHInX executable {exc.filename!r} not found; "
+                f"SPHInX executable {executable!r} not found; "
                 "pass command or profile to SphinxDft"
             ) from exc
 
