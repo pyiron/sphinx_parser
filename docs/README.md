@@ -19,8 +19,9 @@ atoms = bulk("Al", cubic=True)
 atoms.calc = SphinxDft(
     directory="sphinx-run",
     command="sphinx",
-    eCut=30,  # Hartree
-    potentials={"Al": {"potential": "/path/to/Al.atomicdata", "potType": "AtomPAW"}},
+    eCut=30,  # Rydberg
+    kpts=(4, 4, 4),  # Monkhorst-Pack mesh, ASE convention
+    potentials="/path/to/jth-pbe/{element}_GGA.atomicdata",
 )
 energy = atoms.get_potential_energy()  # eV
 forces = atoms.get_forces()            # eV/Å
@@ -28,10 +29,16 @@ atoms.calc.set(eCut=35)                # invalidates cached results
 ```
 
 `xc`, `maxSteps`, `ekt` (eV), and `k_point_coords` can also be set. For more
-control, `input_overrides` replaces top-level Sphinx groups, except `structure`
-and `pawPot`; use ASE optimizers instead of SPHInX geometry optimization.
-SPHInX requires periodic boundary conditions in all directions. Without explicit
-potentials, the calculator uses the JTH potentials under `$CONDA_PREFIX`.
+control, `input_overrides` is merged into the generated Sphinx input: nested
+dicts are merged key by key, other values replace, and `None` removes an entry,
+e.g. `input_overrides={"main": {"scfDiag": {"rhoMixing": 0.5}}}`. `structure`
+and `pawPot` cannot be overridden. If `main` runs a SPHInX geometry optimization, the results are
+those of the last ionic step; the ASE atoms keep their input positions.
+SPHInX requires periodic boundary conditions in all directions. `potentials`
+is a path template with `{element}`, or a dict mapping each element to a path or
+to `{"potential": path, "potType": "VASP"}`; paths without `potType` are
+`AtomPAW`. Elements not covered fall back to the JTH potentials of the
+sphinxdft conda package under `$CONDA_PREFIX`.
 Both ASE `energy` and `free_energy` report the SPHInX electronic free energy;
 they are not extrapolated to zero temperature.
 

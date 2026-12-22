@@ -78,10 +78,6 @@ Both are enforced in CI.
 - **h5py** — HDF5 I/O
 - **pyyaml** — YAML parsing
 
-## Active branch: `calculator`
-
-This branch adds `calculator.py` — the new ASE `FileIOCalculator` interface. It is not yet on `main`.
-
 ## Notes
 
 - Units inside Sphinx are Hartree / Bohr; the calculator layer converts to eV / Å for ASE.
