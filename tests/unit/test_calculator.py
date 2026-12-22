@@ -290,7 +290,9 @@ class TestCalculator(unittest.TestCase):
         calc = SphinxDft(profile=StandardProfile(command="no-such-sphinx-binary -v"))
         with mock.patch(
             "ase.calculators.calculator.FileIOCalculator.execute",
-            side_effect=FileNotFoundError(2, "The system cannot find the file specified"),
+            side_effect=FileNotFoundError(
+                2, "The system cannot find the file specified"
+            ),
         ):
             with self.assertRaisesRegex(
                 CalculatorEnvironmentError, "no-such-sphinx-binary"
