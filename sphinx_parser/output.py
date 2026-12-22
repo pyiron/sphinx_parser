@@ -327,18 +327,27 @@ class SphinxLogParser:
     def _get_energy(self, pattern: str) -> list:
         log_main = self.log_main
         assert log_main is not None
-        c, F = np.array(re.findall(pattern, log_main, re.MULTILINE)).T
+        matches = re.findall(pattern, log_main, re.MULTILINE)
+        if not matches:
+            return []
+        c, F = np.array(matches).T
         return _splitter(F.astype(float), c.astype(int))
 
     def get_energy_free(self) -> list:
-        return self._get_energy(pattern=r"F\((\d+)\)=(-?\d+\.\d+)")
+        return self._get_energy(
+            pattern=r"F\((\d+)\)=[ \t]*([-+]?(?:\d*\.?\d+(?:[eE][-+]?\d+)?|(?i:inf(?:inity)?|nan)))"
+        )
 
     def get_energy_int(self) -> list:
-        return self._get_energy(pattern=r"eTot\((\d+)\)=(-?\d+\.\d+)")
+        return self._get_energy(
+            pattern=r"eTot\((\d+)\)=[ \t]*([-+]?(?:\d*\.?\d+(?:[eE][-+]?\d+)?|(?i:inf(?:inity)?|nan)))"
+        )
 
     @property
     def n_atoms(self) -> int:
         if self._n_atoms is None:
+            if self.index_permutation is not None:
+                return len(self.index_permutation)
             log_main = self.log_main
             assert log_main is not None
             self._n_atoms = len(
